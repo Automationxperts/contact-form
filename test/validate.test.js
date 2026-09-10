@@ -96,6 +96,11 @@ describe('validateSubmission', () => {
     assert.equal(validateSubmission(payload, config).name, 'Ada Lovelace');
   });
 
+  it('keeps an optional site identifier and truncates overly long ones', () => {
+    assert.equal(validateSubmission({ ...valid(), site: 'my-docs-site' }, config).site, 'my-docs-site');
+    assert.equal(validateSubmission({ ...valid(), site: 'x'.repeat(200) }, config).site.length, 80);
+  });
+
   it('truncates oversized input', () => {
     const payload = { ...valid(), message: 'x'.repeat(10_000) };
     assert.equal(validateSubmission(payload, config).message.length, 5000);
@@ -118,6 +123,16 @@ describe('buildComment', () => {
     assert.match(comment, /^\*\*Name:\*\* Ada Lovelace$/m);
     assert.match(comment, /^\*\*Email:\*\* ada@example\.com$/m);
     assert.match(comment, /^\*\*Type:\*\* general$/m);
+  });
+
+  it('includes the site when one was supplied', () => {
+    const comment = buildComment(validateSubmission({ ...valid(), site: 'docs.example.com' }, config));
+    assert.match(comment, /^\*\*Site:\*\* docs\.example\.com$/m);
+  });
+
+  it('omits the site line when no site is known', () => {
+    const comment = buildComment(validateSubmission(valid(), config));
+    assert.doesNotMatch(comment, /^\*\*Site:\*\*/m);
   });
 
   it('neutralises @mentions and issue references in the name', () => {
