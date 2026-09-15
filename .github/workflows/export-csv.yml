@@ -83,12 +83,22 @@ jobs:
                         field('Subject'),
                         message || 'No message content',
                         comment.node_id,
+                        field('Site'),
                       ].map(csv).join(',');
 
+                      const header = 'Date,Type,Name,Email,Subject,Message,CommentId,Site';
                       const file = path.join('data', 'submissions.csv');
                       fs.mkdirSync('data', { recursive: true });
                       if (!fs.existsSync(file)) {
-                        fs.writeFileSync(file, 'Date,Type,Name,Email,Subject,Message,CommentId\n');
+                        fs.writeFileSync(file, `${header}\n`);
+                      } else {
+                        const existing = fs.readFileSync(file, 'utf8');
+                        const lines = existing.split(/\r?\n/);
+                        // Upgrade CSVs written before the Site column existed.
+                        if (!lines[0].split(',').includes('Site')) {
+                          const migrated = [header, ...lines.slice(1).filter(Boolean).map((line) => `${line.replace(/\r$/, '')},""`)];
+                          fs.writeFileSync(file, `${migrated.join('\n')}\n`);
+                        }
                       }
 
                       // The comment node id makes re-runs idempotent.
