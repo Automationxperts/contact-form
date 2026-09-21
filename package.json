@@ -1,7 +1,7 @@
 {
-  "name": "gitconnect-contact-form",
+  "name": "threadquill",
   "version": "1.0.0",
-  "description": "Free, open-source contact form for static sites. Submissions land in GitHub Discussions — no database, no vendor lock-in. Runs on Cloudflare Pages, Netlify and Vercel.",
+  "description": "Threadquill — free, open-source contact form for static sites. Submissions land in GitHub Discussions — no database, no vendor lock-in. Drop-in widget plus full site, runs on Cloudflare Pages, Netlify and Vercel.",
   "keywords": [
     "contact-form",
     "static-site",
