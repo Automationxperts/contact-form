@@ -1,11 +1,12 @@
 /**
- * GitConnect — frontend application.
+ * Threadquill — frontend application.
  *
- * Reads everything brand- and form-specific from `window.GITCONNECT_CONFIG`
- * (see config.js) so this file rarely needs editing.
+ * Reads everything brand- and form-specific from `window.THREADQUILL_CONFIG`
+ * (see config.js) so this file rarely needs editing. The old
+ * `window.GITCONNECT_CONFIG` name is still accepted for existing deployments.
  */
 
-const CONFIG = window.GITCONNECT_CONFIG || {};
+const CONFIG = window.THREADQUILL_CONFIG || window.GITCONNECT_CONFIG || {};
 const VIEWS = ['home', 'features', 'contact'];
 
 /* -------------------------------------------------------------------------- */
@@ -22,7 +23,7 @@ const branding = {
     this.setText('[data-brand-description]', brand.description);
     this.setText('[data-brand-copyright]', brand.owner ? `© ${year} ${brand.owner}` : '');
 
-    if (brand.name) document.title = `${brand.name} | Secure GitHub-Backed Forms`;
+    if (brand.name) document.title = `${brand.name} | Open-source GitHub-backed forms`;
 
     document.querySelectorAll('[data-brand-repo]').forEach((el) => {
       if (brand.repoUrl) el.setAttribute('href', brand.repoUrl);
@@ -183,6 +184,7 @@ const contactForm = {
       type: value('inquiry_type'),
       subject: value('user_subject'),
       message: value('user_message'),
+      site: CONFIG.site || '',
       // Honeypot: hidden from humans, filled in by naive bots.
       company: value('company'),
       elapsedMs: Date.now() - this.startedAt,
