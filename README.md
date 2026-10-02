@@ -1,6 +1,6 @@
 <div align="center">
 
-# GitConnect
+# Threadquill
 
 **A free contact form for static sites. Submissions land in your GitHub Discussions.**
 
@@ -28,7 +28,7 @@ Static sites can't process forms. The usual answers all have a catch:
 | Google Forms | Off-brand, and Google processes your visitors' data |
 | Roll your own + database | A database, a schema, backups and a bill, for a contact form |
 
-GitConnect posts each submission as a comment on a GitHub Discussion in a
+Threadquill posts each submission as a comment on a GitHub Discussion in a
 repository you own. You already have notifications, search, threading, an audit
 trail and webhooks. You pay nothing.
 
@@ -82,7 +82,7 @@ capability at all. Full details in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 `public/config.js` is public by design and contains no secrets:
 
 ```js
-window.GITCONNECT_CONFIG = {
+window.THREADQUILL_CONFIG = {
   brand: {
     name: 'Acme Support',
     tagline: 'Talk to a human.',

@@ -121,7 +121,7 @@ Edit [public/config.js](../public/config.js). It contains no secrets and is the
 only file most people need to touch:
 
 ```js
-window.GITCONNECT_CONFIG = {
+window.THREADQUILL_CONFIG = {
   brand: {
     name: 'Acme Support',
     tagline: 'Talk to a human.',
