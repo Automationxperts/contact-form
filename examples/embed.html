@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threadquill embed example</title>
+    <style>
+        body {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 48px 20px;
+            font-family: system-ui, sans-serif;
+            line-height: 1.6;
+        }
+
+        threadquill-form {
+            --tq-accent: #16a34a;
+        }
+    </style>
+    <!-- 1. Load the widget script from your deployed Threadquill site. -->
+    <script src="/embed.js" defer></script>
+</head>
+
+<body>
+    <h1>Any static page can use Threadquill</h1>
+    <p>
+        This page contains no form JavaScript of its own. The single custom element below
+        talks to the Threadquill serverless endpoint, which delivers the message to
+        GitHub Discussions on your behalf.
+    </p>
+
+    <!-- 2. Drop the widget anywhere in the page. -->
+    <threadquill-form
+        endpoint="http://localhost:8788/api/github-submit"
+        site="embed-example"
+        title="Contact the project"
+        intro="Send a message without leaving this page. No GitHub account needed."
+        categories="general:General Inquiry,feature:Feature Request,bug:Bug Report,feedback:Feedback"
+        subject="true"
+        turnstile-key=""
+    ></threadquill-form>
+
+    <script>
+        // Optional: listen for result events from the widget.
+        document.addEventListener('threadquill:success', () => console.log('Message delivered.'));
+        document.addEventListener('threadquill:error', (event) => console.warn(event.detail.message));
+    </script>
+</body>
+
+</html>
