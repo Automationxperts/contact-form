@@ -33,6 +33,7 @@
         <nav class="nav-links" aria-label="Main">
             <button id="nav-home" type="button" data-navigate="home">Home</button>
             <button id="nav-features" type="button" data-navigate="features">Features</button>
+            <button id="nav-showcase" type="button" data-navigate="showcase">Projects</button>
             <button id="nav-contact" type="button" data-navigate="contact" class="cta-nav">Contact</button>
         </nav>
 
@@ -101,9 +102,28 @@
                     <h3>One-File Config</h3>
                     <p>Rename it, rebrand it and redefine the categories by editing a single <code>config.js</code>.</p>
                 </div>
+                <div class="card">
+                    <i data-lucide="code" aria-hidden="true"></i>
+                    <h3>Drop-in Widget</h3>
+                    <p>Add one script tag and a <code>&lt;threadquill-form&gt;</code> element to any static page — no rebuild or framework needed.</p>
+                </div>
             </div>
 
             <button type="button" class="btn-shine" data-navigate="contact">Try the Form</button>
+        </section>
+
+        <section id="view-showcase" class="view hidden">
+            <div class="section-header">
+                <h2 class="gradient" data-showcase-title>Projects using Threadquill</h2>
+                <p data-showcase-description>Real static sites collecting messages with GitHub Discussions.</p>
+            </div>
+
+            <div id="showcase-grid" class="grid"></div>
+
+            <p id="showcase-contact" class="showcase-contact hidden">
+                <span data-showcase-note>If you wish to have your site here, get in touch:</span>
+                <a data-showcase-email href="#"></a>
+            </p>
         </section>
 
         <section id="view-contact" class="view hidden">

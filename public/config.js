@@ -45,6 +45,21 @@ window.THREADQUILL_CONFIG = {
   showSubjectField: false,
 
   /* ------------------------------------------------------------------ */
+  /* Projects / showcase                                                 */
+  /* ------------------------------------------------------------------ */
+  // Add sites using Threadquill here. They appear on the Showcase page.
+  showcase: {
+    title: 'Projects using Threadquill',
+    description: 'Real static sites collecting messages with GitHub Discussions.',
+    // "If you wish to have your site here, contact ..." note uses this address.
+    contactEmail: 'admin@automationexpert.dpdns.org',
+    contactNote: 'If you wish to have your site here, get in touch:',
+    sites: [
+      // { name: 'My Docs', url: 'https://docs.example.com', description: 'Documentation site.' },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ */
   /* Spam protection (optional)                                          */
   /* ------------------------------------------------------------------ */
   // Cloudflare Turnstile site key. Leave empty to disable the widget.

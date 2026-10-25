@@ -7,7 +7,7 @@
  */
 
 const CONFIG = window.THREADQUILL_CONFIG || window.GITCONNECT_CONFIG || {};
-const VIEWS = ['home', 'features', 'contact'];
+const VIEWS = ['home', 'features', 'showcase', 'contact'];
 
 /* -------------------------------------------------------------------------- */
 /* 1. Branding                                                                */
@@ -105,6 +105,79 @@ const themeManager = {
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   if ((localStorage.getItem('theme') || 'system') === 'system') themeManager.apply('system');
 });
+
+/* -------------------------------------------------------------------------- */
+/* 3.5 Showcase / projects using Threadquill                                  */
+/* -------------------------------------------------------------------------- */
+
+const showcase = {
+  render() {
+    const config = CONFIG.showcase || {};
+    const title = document.querySelector('[data-showcase-title]');
+    const description = document.querySelector('[data-showcase-description]');
+    const grid = document.getElementById('showcase-grid');
+    const contact = document.getElementById('showcase-contact');
+    if (!grid) return;
+
+    if (config.title && title) title.textContent = config.title;
+    if (config.description && description) description.textContent = config.description;
+
+    grid.replaceChildren();
+    const sites = Array.isArray(config.sites) ? config.sites : [];
+
+    if (!sites.length) {
+      const empty = document.createElement('div');
+      empty.className = 'card showcase-empty';
+      const heading = document.createElement('h3');
+      heading.textContent = 'Your project could be next';
+      const text = document.createElement('p');
+      text.textContent = 'No sites are listed yet. Deploy Threadquill or embed the widget and get in touch to be added here.';
+      empty.append(heading, text);
+      grid.append(empty);
+    }
+
+    for (const site of sites) {
+      if (!site || !site.name) continue;
+      const card = document.createElement('article');
+      card.className = 'card showcase-card';
+
+      const heading = document.createElement('h3');
+      if (site.url) {
+        const link = document.createElement('a');
+        link.href = site.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = site.name;
+        heading.append(link);
+      } else {
+        heading.textContent = site.name;
+      }
+      card.append(heading);
+
+      if (site.description) {
+        const text = document.createElement('p');
+        text.textContent = site.description;
+        card.append(text);
+      }
+      grid.append(card);
+    }
+
+    if (config.contactEmail && contact) {
+      contact.classList.remove('hidden');
+      const note = contact.querySelector('[data-showcase-note]');
+      const link = contact.querySelector('[data-showcase-email]');
+      if (note && config.contactNote) note.textContent = config.contactNote;
+      if (link) {
+        link.href = `mailto:${config.contactEmail}`;
+        link.textContent = config.contactEmail;
+      }
+    } else if (contact) {
+      contact.classList.add('hidden');
+    }
+
+    window.lucide?.createIcons();
+  },
+};
 
 /* -------------------------------------------------------------------------- */
 /* 4. Contact form                                                            */
@@ -227,6 +300,7 @@ const contactForm = {
 document.addEventListener('DOMContentLoaded', () => {
   branding.apply();
   themeManager.init();
+  showcase.render();
   contactForm.init();
 
   document.querySelectorAll('[data-navigate]').forEach((el) => {
