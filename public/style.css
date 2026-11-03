@@ -105,6 +105,11 @@ body {
 .logo {
     font-weight: 800;
     font-size: 1.4rem;
+    font-family: inherit;
+    color: var(--text);
+    background: none;
+    border: none;
+    padding: 0;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -502,9 +507,13 @@ footer a:hover { text-decoration: underline; }
 
 /* 9. Mobile Responsiveness */
 @media (max-width: 768px) {
-    .navbar { padding: 1rem 5%; }
-    .nav-links button:not(.cta-nav) { display: none; } /* Standard links hidden on mobile */
-    .cta-nav { margin-left: 0 !important; }
+    .navbar { padding: 0.85rem 4%; gap: 8px; }
+    .logo { font-size: 1.1rem; gap: 6px; }
+    .nav-links button { margin: 0 6px; font-size: 0.82rem; }
+    #nav-home { display: none; } /* The clickable logo already goes home. */
+    .cta-nav { margin-left: 4px !important; padding: 7px 13px !important; }
+    .header-actions { gap: 6px; }
+    .github-icon { display: none; }
     .input-row { grid-template-columns: 1fr; }
     .hero h1 { font-size: 3rem; }
     .form-container { padding: 30px; }

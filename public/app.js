@@ -229,6 +229,13 @@ const contactForm = {
     this.formEl?.reset();
     this.clearError();
     this.startedAt = Date.now();
+    if (CONFIG.turnstileSiteKey && typeof window.turnstile?.reset === 'function') {
+      try {
+        window.turnstile.reset();
+      } catch {
+        // Widget may not have finished rendering yet; the next load handles it.
+      }
+    }
   },
 
   showError(message) {
@@ -267,6 +274,7 @@ const contactForm = {
 
   async onSubmit(event) {
     event.preventDefault();
+    if (this.formEl && !this.formEl.reportValidity()) return;
     this.clearError();
     this.setLoading(true);
 

@@ -25,10 +25,10 @@
     <a href="#main-content" class="skip-link">Skip to content</a>
 
     <header class="navbar">
-        <div class="logo" data-navigate="home" role="button" tabindex="0">
+        <button type="button" class="logo" data-navigate="home" aria-label="Threadquill home">
             <i data-lucide="shield-check" aria-hidden="true"></i>
             <span data-brand-name>Threadquill</span>
-        </div>
+        </button>
 
         <nav class="nav-links" aria-label="Main">
             <button id="nav-home" type="button" data-navigate="home">Home</button>
@@ -134,7 +134,7 @@
 
                     <div id="form-error" class="form-error hidden" role="alert" aria-live="assertive"></div>
 
-                    <form id="contact-form" novalidate>
+                    <form id="contact-form">
                         <div class="input-row">
                             <div class="field">
                                 <label for="user_name">Full name</label>
