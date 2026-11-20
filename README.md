@@ -2,16 +2,17 @@
 
 # Threadquill
 
-**A free contact form for static sites. Submissions land in your GitHub Discussions.**
+**Open-source forms for static sites. Submissions land in your GitHub Discussions.**
 
 No database. No monthly fee. No third party reading your visitors' messages.
+Visitors never sign in to GitHub — only your serverless function talks to the API.
 
 [![CI](https://github.com/Automationxperts/contact-form/actions/workflows/ci.yml/badge.svg)](https://github.com/Automationxperts/contact-form/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
-[Setup](docs/SETUP.md) · [Deploy](docs/DEPLOY.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Setup](docs/SETUP.md) · [Embed in your site](docs/EMBED.md) · [Deploy](docs/DEPLOY.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -32,16 +33,25 @@ Threadquill posts each submission as a comment on a GitHub Discussion in a
 repository you own. You already have notifications, search, threading, an audit
 trail and webhooks. You pay nothing.
 
+> **About the name:** earlier drafts used *GitConnect* and *OSForms*. Both collide
+> with existing products/domains (gitconnected.com, osforms.com), so the project
+> was renamed **Threadquill** — forms writing into discussion threads. The MIT
+> license lets you fork and rebrand it for your own project.
+
 ## Features
 
 - **Deploy anywhere** — one codebase runs unchanged on Cloudflare Pages, Netlify and Vercel free tiers
+- **Drop-in widget** — add one `<script>` and `<threadquill-form>` to any static page; Shadow DOM keeps your styles isolated
+- **No visitor sign-in** — the browser posts to your function; the function authenticates with a GitHub App installation token
 - **Write-only by design** — no code path can read, list or query submissions; the API never returns a thread URL
 - **Spam resistant** — honeypot field, submission-timing check and optional [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)
 - **Hardened input handling** — length caps, email validation, control-character stripping, and `@mention` neutralisation so submitters can't mass-ping your users
-- **Origin allow-listing** — nobody else can point their form at your endpoint
-- **One-file configuration** — rebrand it and redefine the categories in [`public/config.js`](public/config.js)
-- **CSV export** — an included workflow appends every submission to a spreadsheet-safe CSV
-- **No build step** — plain ES modules, one runtime dependency, ~250 lines of frontend JS
+- **Origin allow-listing** — with `ALLOWED_ORIGINS` unset, only same-origin browser requests are accepted
+- **Multi-site attribution** — one backend can serve all your projects; every comment and CSV row can include a `Site` label
+- **One-file configuration** — rebrand it, define categories and add showcase entries in [`public/config.js`](public/config.js)
+- **Showcase page** — list projects using Threadquill and show a configurable "contact me to be added" note
+- **CSV export** — an included workflow appends every submission to a spreadsheet-safe CSV (with a `Site` column)
+- **No build step** — plain ES modules, one runtime dependency, small vanilla JS
 - **Accessible** — labelled inputs, keyboard navigation, skip link, `prefers-reduced-motion`, live error announcements
 
 ## Quick start
@@ -51,21 +61,40 @@ git clone https://github.com/Automationxperts/contact-form.git
 cd contact-form
 npm install
 cp .env.example .env.local   # fill in your GitHub App credentials
-npm run dev                  # http://localhost:8788 or any other port configured
+npm run dev                  # http://localhost:8788 or the port wrangler prints
 ```
 
 Then:
 
 1. Create a GitHub App with `Discussions: Read & write` and install it on one repository → **[SETUP.md](docs/SETUP.md)**
 2. Create one Discussion thread per form category and collect their node IDs
-3. Edit [`public/config.js`](public/config.js) with your branding and categories
+3. Edit [`public/config.js`](public/config.js) with your branding, categories and showcase entries
 4. Deploy and set the environment variables → **[DEPLOY.md](docs/DEPLOY.md)**
+
+## Use it in another static site
+
+Deploy the backend once, then add the widget to any existing static page:
+
+```html
+<script src="https://forms.your-domain.example/embed.js" defer></script>
+
+<threadquill-form
+  endpoint="https://forms.your-domain.example/api/github-submit"
+  site="my-portfolio"
+  categories="general:General Inquiry,bug:Report a Bug"
+></threadquill-form>
+```
+
+Set `ALLOWED_ORIGINS` on the backend to the site's origin, and you're done. No
+GitHub login is shown to visitors and no build step is required. See
+**[docs/EMBED.md](docs/EMBED.md)** and [`examples/embed.html`](examples/embed.html)
+for attributes, theming, events and multi-site setup.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[Visitor] --> B[Static site]
+    A[Visitor] --> B[Static site or embed widget]
     B -->|POST /api/github-submit| C[Serverless function]
     C -->|GitHub App JWT| D[GitHub GraphQL API]
     D --> E[(Discussion thread)]
@@ -76,6 +105,14 @@ flowchart LR
 The function authenticates as a GitHub App installation, mints a short-lived
 token, and appends a single `addDiscussionComment` mutation. It has no read
 capability at all. Full details in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+**Do visitors need a GitHub account?** No. Visitors only see the form and send a
+normal `POST` request to your function. The GitHub App credentials live in the
+serverless environment, never in the browser.
+
+**Where do messages live?** As comments on GitHub Discussions in your backend
+repository. Anyone with read access to that repository can read them — make the
+backend repository **private** if submissions contain personal data.
 
 ## Configuration
 
@@ -91,14 +128,27 @@ window.THREADQUILL_CONFIG = {
     repoUrl: 'https://github.com/acme/website',
   },
   endpoint: '/api/github-submit',
+  site: '', // optional label when one backend serves several sites
   categories: [
     { value: 'general', label: 'General Inquiry' },
     { value: 'bug', label: 'Report a Problem' },
   ],
   showSubjectField: true,
+  showcase: {
+    title: 'Projects using Threadquill',
+    description: 'Real static sites collecting messages with GitHub Discussions.',
+    contactEmail: 'you@example.com',
+    contactNote: 'If you wish to have your site here, get in touch:',
+    sites: [
+      // { name: 'My Docs', url: 'https://docs.example.com', description: 'Documentation site.' },
+    ],
+  },
   turnstileSiteKey: '',
 };
 ```
+
+The old `window.GITCONNECT_CONFIG` global is still read as a fallback for
+existing deployments.
 
 Credentials live in environment variables — see [`.env.example`](.env.example):
 
@@ -108,7 +158,7 @@ Credentials live in environment variables — see [`.env.example`](.env.example)
 | `GH_PRIVATE_KEY` | Yes | Contents of the `.pem` file |
 | `GH_INSTALLATION_ID` | Yes | Installation ID |
 | `DISCUSSION_IDS` | Yes | JSON map of category → discussion node ID |
-| `ALLOWED_ORIGINS` | Recommended | Comma-separated origins allowed to POST |
+| `ALLOWED_ORIGINS` | Recommended | Comma-separated origins allowed to POST; unset means same-origin only |
 | `TURNSTILE_SECRET_KEY` | No | Enables captcha verification |
 
 ## API
@@ -122,6 +172,7 @@ Credentials live in environment variables — see [`.env.example`](.env.example)
   "type": "general",
   "subject": "Optional subject",
   "message": "Hello!",
+  "site": "my-docs-site",
   "company": "",
   "elapsedMs": 8421,
   "turnstileToken": ""
@@ -135,23 +186,25 @@ Credentials live in environment variables — see [`.env.example`](.env.example)
 | `type` | Yes | Must match a key in `DISCUSSION_IDS` |
 | `subject` | No | Max 150 characters |
 | `message` | Yes | 10–5000 characters |
+| `site` | No | Max 80 characters; falls back to the request origin host |
 | `company` | — | Honeypot. Must be empty |
 | `elapsedMs` | No | Time on form. Under 2000 ms is rejected |
 | `turnstileToken` | If enabled | Cloudflare Turnstile response token |
 
-Responses: `200 {"success": true}` · `400` invalid input · `403` origin or
+Responses: `200 {"success": true}` · `400` invalid input or malformed JSON · `403` origin or
 captcha rejected · `405` wrong method · `422` spam heuristics · `500`
 misconfigured · `502` GitHub unavailable.
 
 ## Project structure
 
 ```text
-public/          Static site — index.html, app.js, style.css, config.js
+public/          Static site — index.html, embed.js, app.js, style.css, config.js
 lib/             Platform-agnostic backend logic (start here)
 api/             Vercel + Netlify entry point (thin re-export)
 functions/api/   Cloudflare Pages entry point (thin re-export)
+examples/        Copy-paste integration examples
 test/            Node test-runner suite
-docs/            Setup, deployment and architecture guides
+docs/            Setup, embed, deployment and architecture guides
 ```
 
 ## Development
@@ -166,10 +219,11 @@ npm test              # Node's built-in test runner
 
 ## Roadmap
 
+- [x] Drop-in embeddable widget (`<script>` tag, no page rebuild)
+- [x] Multi-site attribution and configurable showcase page
 - [ ] File attachment support via GitHub's asset upload
 - [ ] Optional email auto-reply to the submitter
 - [ ] Slack / Discord notification workflow
-- [ ] Drop-in embeddable widget (`<script>` tag, no page rebuild)
 - [ ] Netlify / Vercel / Cloudflare one-click deploy buttons
 - [ ] Multi-language form labels
 
