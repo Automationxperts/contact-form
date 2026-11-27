@@ -102,7 +102,20 @@ Pages site calling a Cloudflare Pages function:
    ```
 
 Origins must include the scheme and no trailing slash. Requests from any other
-origin receive `403 Origin not allowed.`
+origin receive `403 Origin not allowed.` When `ALLOWED_ORIGINS` is unset, only
+same-origin browser requests are accepted.
+
+### One backend for several projects
+
+You can point every project site at the same deployed backend:
+
+1. Add all site origins to `ALLOWED_ORIGINS`.
+2. Either use the drop-in widget with `site="project-name"` or set `site` in each
+   site's `public/config.js`. If omitted, Threadquill records the request origin host.
+3. See [EMBED.md](EMBED.md) for the full drop-in snippet and widget attributes.
+
+Both the Discussion comment and the exported CSV include a `Site` field so you
+can tell submissions apart.
 
 ---
 
@@ -115,5 +128,7 @@ origin receive `403 Origin not allowed.`
 2. **Add rate limiting at the edge.** Serverless functions have no shared state,
    so use your host's controls: Cloudflare WAF rate-limiting rules, Netlify's
    firewall traffic rules, or Vercel's firewall.
-3. **Lock down CORS** with `ALLOWED_ORIGINS`. Never ship `*`.
+3. **Lock down CORS** with `ALLOWED_ORIGINS`. Never ship `*` in production.
 4. **Keep the backend repository private** if submissions contain personal data.
+5. **Serve `embed.js` from the same deployment** (or copy it into your site) so
+   other projects can use the widget without adding server secrets.

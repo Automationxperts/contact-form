@@ -130,14 +130,31 @@ window.THREADQUILL_CONFIG = {
     repoUrl: 'https://github.com/acme/website',
   },
   endpoint: '/api/github-submit',
+  site: '', // optional label when one backend serves several sites
   categories: [
     { value: 'general', label: 'General Inquiry' },
     { value: 'bug', label: 'Report a Problem' },
   ],
   showSubjectField: true,
+  showcase: {
+    title: 'Projects using Threadquill',
+    description: 'Real static sites collecting messages with GitHub Discussions.',
+    contactEmail: 'you@example.com',
+    contactNote: 'If you wish to have your site here, get in touch:',
+    sites: [
+      // { name: 'My Docs', url: 'https://docs.example.com', description: 'Documentation site.' },
+    ],
+  },
   turnstileSiteKey: '',
 };
 ```
+
+To add a project to the **Projects** page later, append an entry to
+`showcase.sites`. The `contactEmail` powers the "If you wish to have your site
+here, contact…" note at the bottom of that page.
+
+If you only want to use the form on an existing site without deploying this
+landing page, follow [EMBED.md](EMBED.md) instead.
 
 ## 6. Deploy
 
@@ -170,6 +187,12 @@ The comment URL is deliberately **not** returned — exposing it would let anyon
 walk back to the thread and read other people's submissions.
 
 Check the discussion thread for a new comment from your app's bot account.
+The comment includes `Name`, `Email`, `Site` (when known), `Type`, optional
+`Subject`, `Submitted`, and the message.
+
+Visitors never sign in to GitHub. If you see the form submitting without any
+GitHub login prompt, the flow is working as intended: only the serverless
+function uses the GitHub App credentials.
 
 ---
 
@@ -179,7 +202,8 @@ Check the discussion thread for a new comment from your app's bot account.
 | --- | --- | --- |
 | `The contact form is not configured correctly.` | A required environment variable is missing or `DISCUSSION_IDS` is not valid JSON | Check the function logs — the exact missing variable is logged server-side |
 | `Unknown inquiry type.` | A `value` in `config.js` has no matching key in `DISCUSSION_IDS` | Make the keys match exactly (lower-case) |
-| `Origin not allowed.` | The requesting origin is not in `ALLOWED_ORIGINS` | Add the origin, including the scheme and without a trailing slash |
+| `Origin not allowed.` | The requesting origin is not in `ALLOWED_ORIGINS`, or no allow-list is set and the request is cross-origin | Add the origin, including the scheme and without a trailing slash; unset `ALLOWED_ORIGINS` only allows same-origin requests |
+| `Invalid JSON body.` | The request body was not valid JSON | Send JSON from the form/widget or check a custom integration |
 | `Unable to deliver your message right now.` | GitHub rejected the call | Usually a bad private key, wrong installation ID, or the App lacks `Discussions: Read & write`. Set `DEBUG=true` locally to see the upstream message |
 | `error: Could not resolve "node:crypto"` on Cloudflare | `nodejs_compat` is not enabled | Add the `nodejs_compat` compatibility flag in the Pages dashboard **and** keep it in `wrangler.toml` |
 | Submissions silently rejected with 422 | The honeypot or timing check fired | Ensure the hidden `company` input is empty and the form is not auto-filled instantly |
