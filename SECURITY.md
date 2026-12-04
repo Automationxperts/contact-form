@@ -18,7 +18,7 @@ Threadquill handles untrusted, publicly submitted input. The design assumptions 
 
 | Control | Where | What it prevents |
 | --- | --- | --- |
-| Origin allow-list | [lib/cors.js](lib/cors.js) | Third parties reusing your endpoint and burning your GitHub App rate limit |
+| Origin allow-list + same-origin fallback | [lib/cors.js](lib/cors.js) | Third parties reusing your endpoint and burning your GitHub App rate limit |
 | Length caps + email validation | [lib/validate.js](lib/validate.js) | Oversized payloads, malformed data |
 | Control-character stripping | [lib/validate.js](lib/validate.js) | Terminal/log injection |
 | Reference neutralisation | [lib/validate.js](lib/validate.js) | Submitters mass-notifying users via `@mentions` or cross-linking issues |
@@ -32,7 +32,8 @@ Threadquill handles untrusted, publicly submitted input. The design assumptions 
 
 ## Deployment checklist
 
-- [ ] Set `ALLOWED_ORIGINS` to your real domains. Never ship `*` to production.
+- [ ] Set `ALLOWED_ORIGINS` to your real domains (including every site that uses
+      `embed.js`). Never ship `*` to production.
 - [ ] Store `GH_PRIVATE_KEY` as a **secret**, not a plain environment variable, where your host distinguishes the two.
 - [ ] Give the GitHub App only `Discussions: Read & write`. Nothing else.
 - [ ] Install the App on a single backend repository, not on your whole account.
@@ -47,3 +48,5 @@ Threadquill handles untrusted, publicly submitted input. The design assumptions 
   Netlify/Vercel firewall) plus Turnstile for anything public-facing.
 - **Data lives in GitHub Discussions.** Anyone with read access to that
   repository can read every submission. Choose the repository accordingly.
+- **Embedded widget uses CORS, not secrets.** `public/embed.js` is safe to serve
+  publicly, but any origin you add to `ALLOWED_ORIGINS` can submit through it.

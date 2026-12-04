@@ -23,11 +23,12 @@ npm run dev:vercel
 ## Project layout
 
 ```
-public/          Static site (index.html, app.js, style.css, config.js)
+public/          Static site (index.html, app.js, embed.js, style.css, config.js)
 lib/             Platform-agnostic backend logic — start here
 api/             Vercel + Netlify function entry point (thin re-export)
 functions/api/   Cloudflare Pages function entry point (thin re-export)
-docs/            Setup and deployment guides
+examples/        Copy-paste integration examples
+docs/            Setup, embed, deployment and architecture guides
 ```
 
 **All backend logic belongs in `lib/`.** The files in `api/` and
@@ -42,8 +43,9 @@ npm test        # Node's built-in test runner
 ```
 
 - Keep the no-build-step constraint: plain ES modules, no TypeScript, no bundler.
-- Add a test in `test/` for any change to validation or sanitisation logic.
-- Update `.env.example` and `docs/SETUP.md` when you add configuration.
+- Add a test in `test/` for any change to validation, CORS, handlers or backend
+  submission logic.
+- Update `.env.example`, `docs/SETUP.md` and `docs/EMBED.md` when you add configuration.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for commit
   messages (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`).
 

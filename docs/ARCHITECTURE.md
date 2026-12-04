@@ -38,20 +38,23 @@ sequenceDiagram
 ```
 public/                 Static site — no build step
   config.js             The only file most adopters edit. Contains no secrets.
-  app.js                Branding, routing, theme, form submission
-  index.html            Markup with data-brand-* hooks
+  app.js                Branding, routing, theme, showcase, form submission
+  embed.js              Drop-in <threadquill-form> widget (Shadow DOM)
+  index.html            Markup with data-brand-* / data-showcase-* hooks
   style.css             Design tokens + components
   _headers              Security headers (Cloudflare Pages)
 
 lib/                    Platform-agnostic backend
   config.js             Env parsing, discussion map resolution, limits
   validate.js           Input validation, sanitisation, comment rendering
-  cors.js               Origin allow-listing
+  cors.js               Origin allow-listing + same-origin fallback
   turnstile.js          Optional captcha verification
   handler.js            Core pipeline + per-platform adapters
 
 api/github-submit.js         Vercel (default export) + Netlify (handler export)
 functions/api/github-submit.js  Cloudflare Pages (onRequestPost/onRequestOptions)
+examples/embed.html          Copy-paste widget integration example
+docs/EMBED.md                Using Threadquill in other static sites
 ```
 
 The two entry points are three lines each. **All logic lives in `lib/`**, which
@@ -63,8 +66,11 @@ project had two independently maintained copies that had already diverged.
 Everything crossing into the system from the browser is untrusted:
 
 1. **Transport** — `lib/cors.js` decides whether the origin may talk to us at all.
+   An explicit `ALLOWED_ORIGINS` list wins; when unset, only requests whose
+   `Origin` matches the request `Host` are accepted from browsers.
 2. **Shape** — `lib/validate.js` enforces types, lengths and formats, and strips
-   control characters.
+   control characters. An optional `site` label (or the origin host as fallback)
+   is recorded alongside the submission for multi-site deployments.
 3. **Rendering** — `buildComment()` neutralises `@mentions` and `#123`
    references, then wraps the message in a code fence sized to be longer than
    any backtick run inside it, so user text cannot forge the `**Name:**` header
@@ -88,3 +94,6 @@ These are deliberate and PRs that break them will be asked to change:
   minting is not something to hand-roll.
 - **No read path.** There is deliberately no code that queries or lists
   discussions. The endpoint can only append.
+- **No visitor login.** Visitors never authenticate with GitHub. Only the
+  serverless function mints a short-lived installation token from the GitHub App
+  credentials stored in its environment.
