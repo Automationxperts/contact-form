@@ -4,6 +4,45 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-21
+
+### Added
+
+- Drop-in embeddable widget (`public/embed.js`) exposing the
+  `<threadquill-form>` custom element. Works on any static site with one script
+  tag and one element; styles are isolated in a Shadow DOM.
+- Embed guide (`docs/EMBED.md`) and copy-paste example (`examples/embed.html`),
+  including cross-origin setup and use of one backend for several projects.
+- Optional `site` field on submissions. Falls back to the request origin host;
+  shown in Discussion comments and exported CSV rows.
+- Configurable **Projects** / showcase page with a contact note for adding sites
+  (`showcase.sites`, `showcase.contactEmail` in `public/config.js`).
+- Browser-facing tests for Vercel, Netlify and Cloudflare adapters plus the full
+  submission pipeline with a mocked GitHub API.
+
+### Changed
+
+- **Renamed the project from GitConnect to Threadquill** to avoid collision with
+  existing products/domains. `window.GITCONNECT_CONFIG` still works as a fallback
+  alongside `window.THREADQUILL_CONFIG`.
+- `public/config.js` now documents `site` and `showcase`; visitor-facing copy
+  clarifies that messages live in GitHub Discussions chosen by the site owner.
+- CSV export includes a `Site` column and migrates older 7-column files safely.
+- README, setup, deployment, architecture, security and contribution docs
+  updated for the new name, widget and multi-site workflow.
+
+### Fixed
+
+- **Security:** when `ALLOWED_ORIGINS` is unset, cross-origin browser requests
+  are now rejected (same-origin only) instead of being accepted server-side.
+- Malformed JSON bodies now return `400 Invalid JSON body.` instead of a generic
+  `502` upstream error across all adapters.
+- The logo is a real keyboard-accessible button.
+- The main contact form now uses native browser validation before submission.
+- Turnstile widget state is reset when returning to the contact form.
+- Mobile navigation keeps Features and Projects reachable (only Home is folded
+  into the clickable logo).
+
 ## [1.0.0] - 2026-08-31
 
 First release intended for general use. The project was relicensed under MIT and

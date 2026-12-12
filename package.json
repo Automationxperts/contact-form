@@ -1,6 +1,6 @@
 {
   "name": "threadquill",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Threadquill — free, open-source contact form for static sites. Submissions land in GitHub Discussions — no database, no vendor lock-in. Drop-in widget plus full site, runs on Cloudflare Pages, Netlify and Vercel.",
   "keywords": [
     "contact-form",
@@ -8,10 +8,13 @@
     "serverless",
     "github-discussions",
     "github-app",
+    "embeddable-widget",
+    "web-component",
     "cloudflare-pages",
     "netlify",
     "vercel",
-    "jamstack"
+    "jamstack",
+    "threadquill"
   ],
   "type": "module",
   "license": "MIT",
