@@ -30,6 +30,9 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 - CSV export includes a `Site` column and migrates older 7-column files safely.
 - README, setup, deployment, architecture, security and contribution docs
   updated for the new name, widget and multi-site workflow.
+- Upgraded Wrangler to v4, ESLint to v10 and globals to v17, and moved the
+  supported/CI Node matrix to 22 and 24 (Wrangler 4.176 requires Node >= 22.19),
+  clearing all dependency audit alerts.
 
 ### Fixed
 

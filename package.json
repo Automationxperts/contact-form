@@ -27,16 +27,16 @@
   },
   "homepage": "https://github.com/Automationxperts/contact-form#readme",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.19.0"
   },
   "dependencies": {
     "@octokit/auth-app": "^7.1.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.18.0",
-    "eslint": "^9.18.0",
-    "globals": "^15.14.0",
-    "wrangler": "^3.101.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "wrangler": "^4.176.2"
   },
   "scripts": {
     "dev": "wrangler pages dev public",

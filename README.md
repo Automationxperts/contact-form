@@ -10,7 +10,7 @@ Visitors never sign in to GitHub — only your serverless function talks to the 
 [![CI](https://github.com/Automationxperts/contact-form/actions/workflows/ci.yml/badge.svg)](https://github.com/Automationxperts/contact-form/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
+[![Node](https://img.shields.io/badge/node-%3E%3D22.19-brightgreen.svg)](package.json)
 
 [Setup](docs/SETUP.md) · [Embed in your site](docs/EMBED.md) · [Deploy](docs/DEPLOY.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
