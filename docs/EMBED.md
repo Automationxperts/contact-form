@@ -96,9 +96,11 @@ cp .env.example .env.local   # fill in GitHub App credentials
 npm run dev                  # serves public/ and functions/ on :8788
 ```
 
-Open `http://localhost:8788/examples/embed.html` after copying
-`examples/embed.html` into `public/` (or serve the repository root) to experiment.
-Remember to set `ALLOWED_ORIGINS` if the page and function are on different ports.
+Copy `examples/embed.html` to `public/embed-example.html` and open
+`http://localhost:8788/embed-example.html` to experiment (the example's
+`endpoint` already points at `http://localhost:8788/api/github-submit`).
+Remember to set `ALLOWED_ORIGINS` if the page and function are on different ports
+or hosts.
 
 ---
 
