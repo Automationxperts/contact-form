@@ -14,7 +14,7 @@ acknowledgement within a few days.
 
 ## Security model
 
-Threadquill handles untrusted, publicly submitted input. The design assumptions are:
+Formz4u handles untrusted, publicly submitted input. The design assumptions are:
 
 | Control | Where | What it prevents |
 | --- | --- | --- |

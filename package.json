@@ -1,7 +1,7 @@
 {
-  "name": "threadquill",
-  "version": "1.1.0",
-  "description": "Threadquill — free, open-source contact form for static sites. Submissions land in GitHub Discussions — no database, no vendor lock-in. Drop-in widget plus full site, runs on Cloudflare Pages, Netlify and Vercel.",
+  "name": "formz4u",
+  "version": "1.2.0",
+  "description": "Formz4u — free, open-source contact form for static sites. Submissions land in GitHub Discussions — no database, no vendor lock-in. Drop-in widget plus full site, runs on Cloudflare Pages, Netlify and Vercel.",
   "keywords": [
     "contact-form",
     "static-site",
@@ -14,7 +14,7 @@
     "netlify",
     "vercel",
     "jamstack",
-    "threadquill"
+    "formz4u"
   ],
   "type": "module",
   "license": "MIT",
