@@ -60,7 +60,9 @@ const branding = {
 /* -------------------------------------------------------------------------- */
 
 const router = {
-  navigate(viewId) {
+  current: '',
+
+  navigate(viewId, { historyMode = 'push' } = {}) {
     const target = document.getElementById(`view-${viewId}`);
     if (!target) return;
 
@@ -72,8 +74,23 @@ const router = {
     if (viewId === 'contact') contactForm.reset();
 
     window.lucide?.createIcons();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    window.history.replaceState(null, '', `#${viewId}`);
+    if (historyMode !== 'none') {
+      const url = `#${viewId}`;
+      if (historyMode === 'replace') {
+        window.history.replaceState({ view: viewId }, '', url);
+      } else {
+        window.history.pushState({ view: viewId }, '', url);
+      }
+    }
+    if (this.current !== viewId) {
+      window.scrollTo({ top: 0, behavior: historyMode === 'none' ? 'auto' : 'smooth' });
+    }
+    this.current = viewId;
+  },
+
+  syncFromLocation() {
+    const hash = window.location.hash.replace('#', '');
+    if (VIEWS.includes(hash)) this.navigate(hash, { historyMode: 'none' });
   },
 
   updateNavLinks(activeId) {
@@ -521,6 +538,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('theme-btn')?.addEventListener('click', () => themeManager.toggle());
 
+  window.addEventListener('popstate', () => router.syncFromLocation());
+  window.addEventListener('hashchange', () => router.syncFromLocation());
+
   const hash = window.location.hash.replace('#', '');
-  router.navigate(VIEWS.includes(hash) ? hash : 'home');
+  router.navigate(VIEWS.includes(hash) ? hash : 'home', {
+    historyMode: VIEWS.includes(hash) ? 'replace' : 'push',
+  });
 });

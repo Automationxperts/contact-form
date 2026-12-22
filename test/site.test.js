@@ -43,6 +43,7 @@ describe('Formz4u branding and embed page', () => {
     assert.match(app, /window\.location/);
     assert.match(app, /navigator\.clipboard/);
     assert.match(app, /formz4u-form/);
+    assert.match(app, /popstate/);
     assert.doesNotMatch(app, /threadquill|GITCONNECT/i);
   });
 
