@@ -41,6 +41,24 @@ describe('loadConfig', () => {
     assert.equal(c.privateKey, 'a\nb');
   });
 
+  it('trims pasted whitespace and surrounding quotes from env values', () => {
+    const c = loadConfig({
+      ...BASE_ENV,
+      GH_APP_ID: ' 123 ',
+      GH_PRIVATE_KEY: '"-----BEGIN KEY-----\\nabc\\n-----END KEY-----"',
+      GH_INSTALLATION_ID: ' 456\n',
+      DISCUSSION_IDS: '\uFEFF {"general":" D_1 "} ',
+      ALLOWED_ORIGINS: '"https://a.dev"',
+      DEBUG: ' "TRUE" ',
+    });
+    assert.equal(c.appId, '123');
+    assert.equal(c.privateKey, '-----BEGIN KEY-----\nabc\n-----END KEY-----');
+    assert.equal(c.installationId, '456');
+    assert.deepEqual(c.discussionIds, { general: 'D_1' });
+    assert.deepEqual(c.allowedOrigins, ['https://a.dev']);
+    assert.equal(c.debug, true);
+  });
+
   it('rejects a missing private key', () => {
     assert.throws(() => loadConfig({ ...BASE_ENV, GH_PRIVATE_KEY: '' }), ConfigError);
   });
