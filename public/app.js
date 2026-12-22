@@ -1,13 +1,12 @@
 /**
- * Threadquill — frontend application.
+ * Formz4u — frontend application.
  *
- * Reads everything brand- and form-specific from `window.THREADQUILL_CONFIG`
- * (see config.js) so this file rarely needs editing. The old
- * `window.GITCONNECT_CONFIG` name is still accepted for existing deployments.
+ * Reads everything brand- and form-specific from `window.FORMZ4U_CONFIG`
+ * (see config.js) so this file rarely needs editing.
  */
 
-const CONFIG = window.THREADQUILL_CONFIG || window.GITCONNECT_CONFIG || {};
-const VIEWS = ['home', 'features', 'showcase', 'contact'];
+const CONFIG = window.FORMZ4U_CONFIG || {};
+const VIEWS = ['home', 'features', 'embed', 'showcase', 'contact'];
 
 /* -------------------------------------------------------------------------- */
 /* 1. Branding                                                                */
@@ -25,10 +24,27 @@ const branding = {
 
     if (brand.name) document.title = `${brand.name} | Open-source GitHub-backed forms`;
 
-    document.querySelectorAll('[data-brand-repo]').forEach((el) => {
-      if (brand.repoUrl) el.setAttribute('href', brand.repoUrl);
-      else el.remove();
-    });
+    if (brand.repoUrl) {
+      const repo = brand.repoUrl.replace(/\/+$/, '');
+      document.querySelectorAll('[data-brand-repo]').forEach((el) => el.setAttribute('href', repo));
+      document.querySelectorAll('[data-brand-fork]').forEach((el) => el.setAttribute('href', `${repo}/fork`));
+      document.querySelectorAll('[data-brand-docs]').forEach((el) => {
+        const doc = el.dataset.brandDocs;
+        el.setAttribute('href', doc ? `${repo}/blob/main/docs/${doc}` : `${repo}/tree/main/docs`);
+      });
+    } else {
+      document.querySelectorAll('[data-brand-repo], [data-brand-fork], [data-brand-docs]').forEach((el) => {
+        el.removeAttribute('href');
+      });
+    }
+
+    const contactEmail = (CONFIG.showcase || {}).contactEmail;
+    if (contactEmail) {
+      document.querySelectorAll('[data-brand-contact]').forEach((el) => {
+        el.setAttribute('href', `mailto:${contactEmail}`);
+        el.textContent = contactEmail;
+      });
+    }
   },
 
   setText(selector, value) {
@@ -51,6 +67,7 @@ const router = {
     document.querySelectorAll('.view').forEach((view) => view.classList.add('hidden'));
     target.classList.remove('hidden');
     this.updateNavLinks(viewId);
+    this.setMenu(false);
 
     if (viewId === 'contact') contactForm.reset();
 
@@ -65,6 +82,21 @@ const router = {
       btn.classList.toggle('active-page', isActive);
       btn.setAttribute('aria-current', isActive ? 'page' : 'false');
     });
+  },
+
+  setMenu(open) {
+    const nav = document.getElementById('site-nav');
+    const toggle = document.getElementById('nav-toggle');
+    if (!nav || !toggle) return;
+
+    nav.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  },
+
+  toggleMenu() {
+    const nav = document.getElementById('site-nav');
+    this.setMenu(!nav?.classList.contains('open'));
   },
 };
 
@@ -107,7 +139,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 });
 
 /* -------------------------------------------------------------------------- */
-/* 3.5 Showcase / projects using Threadquill                                  */
+/* 3.5 Showcase / projects using Formz4u                                      */
 /* -------------------------------------------------------------------------- */
 
 const showcase = {
@@ -131,7 +163,7 @@ const showcase = {
       const heading = document.createElement('h3');
       heading.textContent = 'Your project could be next';
       const text = document.createElement('p');
-      text.textContent = 'No sites are listed yet. Deploy Threadquill or embed the widget and get in touch to be added here.';
+      text.textContent = 'No sites are listed yet. Deploy Formz4u or embed the widget and get in touch to be added here.';
       empty.append(heading, text);
       grid.append(empty);
     }
@@ -176,6 +208,174 @@ const showcase = {
     }
 
     window.lucide?.createIcons();
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* 3.75 Embed instructions                                                    */
+/* -------------------------------------------------------------------------- */
+
+const DEFAULT_CATEGORIES = [
+  { value: 'general', label: 'General Inquiry' },
+  { value: 'feature', label: 'Feature Request' },
+  { value: 'bug', label: 'Bug Report' },
+  { value: 'feedback', label: 'Feedback' },
+];
+
+async function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to the legacy path below.
+    }
+  }
+
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.top = '-1000px';
+  textarea.style.opacity = '0';
+  document.body.append(textarea);
+  textarea.select();
+  textarea.setSelectionRange(0, textarea.value.length);
+
+  let copied;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  textarea.remove();
+  return copied;
+}
+
+const embed = {
+  origin: '',
+  endpoint: '',
+  siteLabel: '',
+  snippetEl: null,
+
+  init() {
+    this.snippetEl = document.getElementById('embed-snippet-code');
+    if (!this.snippetEl) return;
+
+    const detected = this.detectOrigin();
+    this.origin = detected.origin;
+    this.endpoint = this.resolveEndpoint();
+    this.siteLabel = CONFIG.site || '';
+
+    const originEl = document.getElementById('embed-origin-url');
+    if (originEl) originEl.textContent = this.origin;
+
+    const note = document.querySelector('[data-origin-note]');
+    if (note && !detected.live) {
+      note.textContent = 'Preview fallback — open this site over http(s) to auto-detect its live URL.';
+    }
+
+    this.bindLabelInput();
+    this.render();
+    this.bindCopyButtons();
+  },
+
+  detectOrigin() {
+    const { protocol, origin } = window.location;
+    if ((protocol === 'http:' || protocol === 'https:') && origin && origin !== 'null') {
+      return { origin: origin.replace(/\/+$/, ''), live: true };
+    }
+    return { origin: 'https://your-formz4u-site.example', live: false };
+  },
+
+  resolveEndpoint() {
+    const raw = CONFIG.endpoint || '/api/github-submit';
+    try {
+      return new URL(raw, `${this.origin}/`).href;
+    } catch {
+      return `${this.origin}/api/github-submit`;
+    }
+  },
+
+  escapeAttr(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  },
+
+  categoriesAttr() {
+    const categories = Array.isArray(CONFIG.categories) && CONFIG.categories.length
+      ? CONFIG.categories
+      : DEFAULT_CATEGORIES;
+    return categories
+      .filter((category) => category && category.value)
+      .map((category) => `${category.value}:${category.label || category.value}`)
+      .join(',');
+  },
+
+  buildSnippet() {
+    const site = this.siteLabel.trim();
+    const siteLine = site ? `\n  site="${this.escapeAttr(site)}"` : '';
+    const categories = this.escapeAttr(this.categoriesAttr());
+
+    return [
+      `<script src="${this.escapeAttr(this.origin)}/embed.js" defer></script>`,
+      '',
+      '<formz4u-form',
+      `  endpoint="${this.escapeAttr(this.endpoint)}"${siteLine}`,
+      `  categories="${categories}"`,
+      '></formz4u-form>',
+    ].join('\n');
+  },
+
+  render() {
+    if (!this.snippetEl) return;
+    this.snippetEl.textContent = this.buildSnippet();
+  },
+
+  bindLabelInput() {
+    const input = document.getElementById('embed-site-label');
+    if (!input) return;
+    input.value = this.siteLabel;
+    input.addEventListener('input', () => {
+      this.siteLabel = input.value;
+      this.render();
+    });
+  },
+
+  bindCopyButtons() {
+    const status = document.getElementById('copy-status');
+
+    document.querySelectorAll('[data-copy-target]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const target = document.querySelector(button.dataset.copyTarget);
+        if (!target) return;
+
+        const copied = await copyToClipboard(target.textContent.trim());
+        this.showCopyFeedback(button, copied);
+        if (status) {
+          status.textContent = copied
+            ? 'Copied to clipboard.'
+            : 'Copy failed. Select the text and copy it manually.';
+        }
+      });
+    });
+  },
+
+  showCopyFeedback(button, copied) {
+    const label = button.querySelector('[data-copy-label]') || button;
+    if (!button.dataset.copyLabel) button.dataset.copyLabel = label.textContent;
+
+    label.textContent = copied ? 'Copied!' : 'Copy failed';
+    button.classList.toggle('copied', copied);
+
+    clearTimeout(button._copyTimer);
+    button._copyTimer = setTimeout(() => {
+      label.textContent = button.dataset.copyLabel;
+      button.classList.remove('copied');
+    }, 2200);
   },
 };
 
@@ -309,10 +509,15 @@ document.addEventListener('DOMContentLoaded', () => {
   branding.apply();
   themeManager.init();
   showcase.render();
+  embed.init();
   contactForm.init();
 
   document.querySelectorAll('[data-navigate]').forEach((el) => {
     el.addEventListener('click', () => router.navigate(el.dataset.navigate));
+  });
+  document.getElementById('nav-toggle')?.addEventListener('click', () => router.toggleMenu());
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') router.setMenu(false);
   });
   document.getElementById('theme-btn')?.addEventListener('click', () => themeManager.toggle());
 

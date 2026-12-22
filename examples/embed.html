@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Threadquill embed example</title>
+    <title>Formz4u embed example</title>
     <style>
         body {
             max-width: 760px;
@@ -14,24 +14,24 @@
             line-height: 1.6;
         }
 
-        threadquill-form {
-            --tq-accent: #16a34a;
+        formz4u-form {
+            --f4u-accent: #16a34a;
         }
     </style>
-    <!-- 1. Load the widget script from your deployed Threadquill site. -->
+    <!-- 1. Load the widget script from your deployed Formz4u site. -->
     <script src="/embed.js" defer></script>
 </head>
 
 <body>
-    <h1>Any static page can use Threadquill</h1>
+    <h1>Any static page can use Formz4u</h1>
     <p>
         This page contains no form JavaScript of its own. The single custom element below
-        talks to the Threadquill serverless endpoint, which delivers the message to
+        talks to the Formz4u serverless endpoint, which delivers the message to
         GitHub Discussions on your behalf.
     </p>
 
     <!-- 2. Drop the widget anywhere in the page. -->
-    <threadquill-form
+    <formz4u-form
         endpoint="http://localhost:8788/api/github-submit"
         site="embed-example"
         title="Contact the project"
@@ -39,12 +39,12 @@
         categories="general:General Inquiry,feature:Feature Request,bug:Bug Report,feedback:Feedback"
         subject="true"
         turnstile-key=""
-    ></threadquill-form>
+    ></formz4u-form>
 
     <script>
         // Optional: listen for result events from the widget.
-        document.addEventListener('threadquill:success', () => console.log('Message delivered.'));
-        document.addEventListener('threadquill:error', (event) => console.warn(event.detail.message));
+        document.addEventListener('formz4u:success', () => console.log('Message delivered.'));
+        document.addEventListener('formz4u:error', (event) => console.warn(event.detail.message));
     </script>
 </body>
 

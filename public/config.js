@@ -1,21 +1,21 @@
 /**
- * Threadquill — site configuration.
+ * Formz4u — site configuration.
  *
  * This is the only file most people need to edit. It contains no secrets:
  * everything here is public by design and shipped to the browser.
  * Server credentials live in environment variables (see .env.example).
  */
-window.THREADQUILL_CONFIG = {
+window.FORMZ4U_CONFIG = {
   /* ------------------------------------------------------------------ */
   /* Branding                                                            */
   /* ------------------------------------------------------------------ */
   brand: {
-    name: 'Threadquill',
+    name: 'Formz4u',
     tagline: 'Open-source forms for static sites.',
     description:
       'Collect messages without a database or subscription. Submissions land in GitHub Discussions you control — visitors never sign in.',
     // Shown in the footer. Set to your name or organisation.
-    owner: 'Threadquill Contributors',
+    owner: 'Formz4u Contributors',
     repoUrl: 'https://github.com/Automationxperts/contact-form',
   },
 
@@ -47,12 +47,12 @@ window.THREADQUILL_CONFIG = {
   /* ------------------------------------------------------------------ */
   /* Projects / showcase                                                 */
   /* ------------------------------------------------------------------ */
-  // Add sites using Threadquill here. They appear on the Showcase page.
+  // Add sites using Formz4u here. They appear on the Showcase page.
   showcase: {
-    title: 'Projects using Threadquill',
+    title: 'Projects using Formz4u',
     description: 'Real static sites collecting messages with GitHub Discussions.',
-    // "If you wish to have your site here, contact ..." note uses this address.
-    contactEmail: 'admin@automationexpert.dpdns.org',
+    // Shown on the Showcase page, in the footer and on the Embed page.
+    contactEmail: 'formz4u@automationexpert.dpdns.org',
     contactNote: 'If you wish to have your site here, get in touch:',
     sites: [
       // { name: 'My Docs', url: 'https://docs.example.com', description: 'Documentation site.' },

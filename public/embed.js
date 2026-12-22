@@ -1,16 +1,16 @@
 /**
- * Threadquill drop-in widget.
+ * Formz4u drop-in widget.
  *
  * Usage on any static page:
  *
- *   <script src="https://your-threadquill-host/embed.js" defer></script>
- *   <threadquill-form
- *     endpoint="https://your-threadquill-host/api/github-submit"
+ *   <script src="https://your-formz4u-host/embed.js" defer></script>
+ *   <formz4u-form
+ *     endpoint="https://your-formz4u-host/api/github-submit"
  *     site="my-static-site"
  *     categories="general:General inquiry,bug:Report a bug"
  *     subject="false"
  *     turnstile-key=""
- *   ></threadquill-form>
+ *   ></formz4u-form>
  *
  * Styles live inside a Shadow DOM so host-page CSS cannot break the form and
  * the form cannot leak styles back into the host page.
@@ -26,58 +26,58 @@
 
   const STYLES = `
     :host {
-      --tq-accent: #0070f3;
-      --tq-bg: #ffffff;
-      --tq-text: #171717;
-      --tq-muted: #666666;
-      --tq-surface: #fafafa;
-      --tq-border: #e5e7eb;
-      --tq-danger: #d92d20;
-      --tq-radius: 14px;
+      --f4u-accent: #0070f3;
+      --f4u-bg: #ffffff;
+      --f4u-text: #171717;
+      --f4u-muted: #666666;
+      --f4u-surface: #fafafa;
+      --f4u-border: #e5e7eb;
+      --f4u-danger: #d92d20;
+      --f4u-radius: 14px;
       display: block;
-      color: var(--tq-text);
+      color: var(--f4u-text);
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
     }
     @media (prefers-color-scheme: dark) {
       :host {
-        --tq-bg: #0b0b0c;
-        --tq-text: #ededed;
-        --tq-muted: #9ca3af;
-        --tq-surface: #141416;
-        --tq-border: #2a2a2e;
-        --tq-danger: #ff6b60;
+        --f4u-bg: #0b0b0c;
+        --f4u-text: #ededed;
+        --f4u-muted: #9ca3af;
+        --f4u-surface: #141416;
+        --f4u-border: #2a2a2e;
+        --f4u-danger: #ff6b60;
       }
     }
     * { box-sizing: border-box; }
     .card {
-      background: var(--tq-surface);
-      border: 1px solid var(--tq-border);
-      border-radius: var(--tq-radius);
+      background: var(--f4u-surface);
+      border: 1px solid var(--f4u-border);
+      border-radius: var(--f4u-radius);
       padding: clamp(20px, 5vw, 32px);
       max-width: 620px;
     }
     h2 { margin: 0 0 6px; font-size: 1.35rem; }
-    .intro { margin: 0 0 20px; color: var(--tq-muted); font-size: 0.95rem; }
+    .intro { margin: 0 0 20px; color: var(--f4u-muted); font-size: 0.95rem; }
     form { display: flex; flex-direction: column; gap: 16px; }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
     .field { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 0.82rem; font-weight: 600; color: var(--tq-muted); }
+    label { font-size: 0.82rem; font-weight: 600; color: var(--f4u-muted); }
     input, select, textarea {
       width: 100%;
       padding: 12px 14px;
-      border: 1px solid var(--tq-border);
+      border: 1px solid var(--f4u-border);
       border-radius: 10px;
-      background: var(--tq-bg);
-      color: var(--tq-text);
+      background: var(--f4u-bg);
+      color: var(--f4u-text);
       font: inherit;
       font-size: 0.95rem;
     }
     textarea { min-height: 120px; resize: vertical; }
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: var(--tq-accent);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--tq-accent) 18%, transparent);
+      border-color: var(--f4u-accent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--f4u-accent) 18%, transparent);
     }
     .honeypot {
       position: absolute;
@@ -93,15 +93,15 @@
       font: inherit;
       font-weight: 700;
       cursor: pointer;
-      background: var(--tq-accent);
+      background: var(--f4u-accent);
       color: #fff;
     }
     button:disabled { opacity: 0.65; cursor: not-allowed; }
-    button.secondary { background: var(--tq-border); color: var(--tq-text); }
+    button.secondary { background: var(--f4u-border); color: var(--f4u-text); }
     .error {
-      border: 1px solid var(--tq-danger);
-      color: var(--tq-danger);
-      background: color-mix(in srgb, var(--tq-danger) 8%, transparent);
+      border: 1px solid var(--f4u-danger);
+      color: var(--f4u-danger);
+      background: color-mix(in srgb, var(--f4u-danger) 8%, transparent);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 0.9rem;
@@ -109,7 +109,7 @@
     .hidden { display: none !important; }
     .success { text-align: center; padding: 8px 0; }
     .success h2 { margin-bottom: 8px; }
-    .success p { color: var(--tq-muted); margin: 0 0 18px; }
+    .success p { color: var(--f4u-muted); margin: 0 0 18px; }
     .turnstile:empty { display: none; }
   `;
 
@@ -149,7 +149,7 @@
     return loadTurnstile.promise;
   }
 
-  class ThreadquillForm extends HTMLElement {
+  class Formz4uForm extends HTMLElement {
     constructor() {
       super();
       this.attachShadow({ mode: 'open' });
@@ -186,29 +186,29 @@
             <form>
               <div class="row">
                 <div class="field">
-                  <label for="tq-name">Full name</label>
-                  <input id="tq-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+                  <label for="f4u-name">Full name</label>
+                  <input id="f4u-name" name="name" type="text" autocomplete="name" maxlength="100" required>
                 </div>
                 <div class="field">
-                  <label for="tq-email">Email address</label>
-                  <input id="tq-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+                  <label for="f4u-email">Email address</label>
+                  <input id="f4u-email" name="email" type="email" autocomplete="email" maxlength="254" required>
                 </div>
               </div>
               <div class="field">
-                <label for="tq-type">Inquiry type</label>
-                <select id="tq-type" name="type" required></select>
+                <label for="f4u-type">Inquiry type</label>
+                <select id="f4u-type" name="type" required></select>
               </div>
               <div class="field${showSubject ? '' : ' hidden'}" data-subject>
-                <label for="tq-subject">Subject</label>
-                <input id="tq-subject" name="subject" type="text" maxlength="150">
+                <label for="f4u-subject">Subject</label>
+                <input id="f4u-subject" name="subject" type="text" maxlength="150">
               </div>
               <div class="field">
-                <label for="tq-message">Message</label>
-                <textarea id="tq-message" name="message" maxlength="5000" minlength="10" required></textarea>
+                <label for="f4u-message">Message</label>
+                <textarea id="f4u-message" name="message" maxlength="5000" minlength="10" required></textarea>
               </div>
               <div class="honeypot">
-                <label for="tq-company">Company (leave this field empty)</label>
-                <input id="tq-company" name="company" type="text" tabindex="-1" autocomplete="off">
+                <label for="f4u-company">Company (leave this field empty)</label>
+                <input id="f4u-company" name="company" type="text" tabindex="-1" autocomplete="off">
               </div>
               <div class="turnstile" data-turnstile></div>
               <button type="submit">Send Message</button>
@@ -314,11 +314,11 @@
 
         this.shadowRoot.querySelector('.contact').classList.add('hidden');
         this.shadowRoot.querySelector('.success').classList.remove('hidden');
-        this.dispatchEvent(new CustomEvent('threadquill:success', { bubbles: true }));
+        this.dispatchEvent(new CustomEvent('formz4u:success', { bubbles: true }));
       } catch (error) {
         this.showError(error.message);
         this.dispatchEvent(
-          new CustomEvent('threadquill:error', { bubbles: true, detail: { message: error.message } }),
+          new CustomEvent('formz4u:error', { bubbles: true, detail: { message: error.message } }),
         );
       } finally {
         this.setLoading(false);
@@ -340,7 +340,7 @@
     }
   }
 
-  if (!customElements.get('threadquill-form')) {
-    customElements.define('threadquill-form', ThreadquillForm);
+  if (!customElements.get('formz4u-form')) {
+    customElements.define('formz4u-form', Formz4uForm);
   }
 })();

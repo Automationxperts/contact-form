@@ -4,19 +4,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Threadquill | Open-source GitHub-backed forms</title>
+    <title>Formz4u | Open-source GitHub-backed forms</title>
     <meta name="description"
-        content="Threadquill is a free, open-source contact form for static sites. Submissions land in GitHub Discussions — no database, no vendor lock-in, and no GitHub sign-in for visitors.">
+        content="Formz4u is a free, open-source contact form for static sites. Submissions land in GitHub Discussions — no database, no vendor lock-in, and no GitHub sign-in for visitors.">
     <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#0070f3">
 
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Threadquill | Open-source GitHub-backed forms">
+    <meta property="og:site_name" content="Formz4u">
+    <meta property="og:title" content="Formz4u | Open-source GitHub-backed forms">
     <meta property="og:description"
         content="A free, open-source contact form for static sites, backed by GitHub Discussions.">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Formz4u | Open-source GitHub-backed forms">
+    <meta name="twitter:description"
+        content="A free, open-source contact form for static sites, backed by GitHub Discussions.">
 
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📮</text></svg>">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230070f3'/><text x='50' y='70' font-family='Arial,sans-serif' font-size='60' font-weight='800' text-anchor='middle' fill='white'>F</text></svg>">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="config.js"></script>
 </head>
@@ -25,19 +31,29 @@
     <a href="#main-content" class="skip-link">Skip to content</a>
 
     <header class="navbar">
-        <button type="button" class="logo" data-navigate="home" aria-label="Threadquill home">
+        <button type="button" class="logo" data-navigate="home" aria-label="Formz4u home">
             <i data-lucide="shield-check" aria-hidden="true"></i>
-            <span data-brand-name>Threadquill</span>
+            <span data-brand-name>Formz4u</span>
         </button>
 
-        <nav class="nav-links" aria-label="Main">
+        <nav id="site-nav" class="nav-links" aria-label="Main">
             <button id="nav-home" type="button" data-navigate="home">Home</button>
             <button id="nav-features" type="button" data-navigate="features">Features</button>
+            <button id="nav-embed" type="button" data-navigate="embed">Embed</button>
             <button id="nav-showcase" type="button" data-navigate="showcase">Projects</button>
             <button id="nav-contact" type="button" data-navigate="contact" class="cta-nav">Contact</button>
         </nav>
 
         <div class="header-actions">
+            <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Open navigation"
+                aria-expanded="false" aria-controls="site-nav">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <line x1="4" y1="7" x2="20" y2="7" />
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                    <line x1="4" y1="17" x2="20" y2="17" />
+                </svg>
+            </button>
             <a href="https://github.com/Automationxperts/contact-form" target="_blank" rel="noopener noreferrer"
                 class="github-icon" data-brand-repo aria-label="View source on GitHub">
                 <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -59,14 +75,140 @@
                     Collect messages without a database or subscription. Submissions land in
                     GitHub Discussions you control — visitors never sign in.
                 </p>
-                <button type="button" class="btn-shine" data-navigate="features">
-                    Get Started <i data-lucide="arrow-right" aria-hidden="true"></i>
-                </button>
+                <div class="hero-actions">
+                    <button type="button" class="btn-shine" data-navigate="embed">
+                        Embed in your site <i data-lucide="code" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="btn-outline" data-navigate="contact">
+                        Try the form
+                    </button>
+                </div>
+                <ul class="trust-list" aria-label="Highlights">
+                    <li><i data-lucide="check" aria-hidden="true"></i> No database</li>
+                    <li><i data-lucide="check" aria-hidden="true"></i> No visitor GitHub sign-in</li>
+                    <li><i data-lucide="check" aria-hidden="true"></i> MIT licensed</li>
+                    <li><i data-lucide="check" aria-hidden="true"></i> Cloudflare, Netlify &amp; Vercel</li>
+                </ul>
             </div>
+
+            <section class="home-section" aria-labelledby="how-title">
+                <div class="section-header">
+                    <span class="eyebrow">How it works</span>
+                    <h2 id="how-title" class="gradient">Three steps to a working form</h2>
+                    <p>No database, no subscription and nothing new for visitors to learn.</p>
+                </div>
+                <ol class="steps-grid">
+                    <li class="card step-card">
+                        <span class="step-number">1</span>
+                        <h3>Create a Discussions repo</h3>
+                        <p>Make a GitHub repository for submissions, enable Discussions and start one thread per
+                            form category.</p>
+                    </li>
+                    <li class="card step-card">
+                        <span class="step-number">2</span>
+                        <h3>Deploy the backend</h3>
+                        <p>Add a GitHub App with <code>Discussions: Read &amp; write</code>, set the environment
+                            variables and deploy to Cloudflare Pages, Netlify or Vercel.</p>
+                    </li>
+                    <li class="card step-card">
+                        <span class="step-number">3</span>
+                        <h3>Embed or use this site</h3>
+                        <p>Copy one snippet onto any static page, or customise <code>config.js</code> and use the
+                            full site you are looking at now.</p>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="home-section adapt-section" aria-labelledby="adapt-title">
+                <div class="adapt-card">
+                    <div>
+                        <span class="eyebrow">Open source, built to adapt</span>
+                        <h2 id="adapt-title">Like Formz4u? Star it, fork it, make it yours.</h2>
+                        <p>
+                            Formz4u is MIT licensed and designed to be rebranded for your own project. If you like
+                            this project and adapt it, star and fork the GitHub repo and feel free to use it.
+                        </p>
+                    </div>
+                    <div class="adapt-actions">
+                        <a class="btn-shine btn-link" href="https://github.com/Automationxperts/contact-form"
+                            target="_blank" rel="noopener noreferrer" data-brand-repo>
+                            <i data-lucide="star" aria-hidden="true"></i> Star on GitHub
+                        </a>
+                        <a class="btn-outline btn-link" href="https://github.com/Automationxperts/contact-form/fork"
+                            target="_blank" rel="noopener noreferrer" data-brand-fork>
+                            <i data-lucide="git-fork" aria-hidden="true"></i> Fork the repo
+                        </a>
+                    </div>
+                    <p class="adapt-note">
+                        Built something with Formz4u? Email
+                        <a href="mailto:formz4u@automationexpert.dpdns.org"
+                            data-brand-contact>formz4u@automationexpert.dpdns.org</a>
+                        to have your project added to the Projects page.
+                    </p>
+                </div>
+            </section>
+
+            <section class="home-section" aria-labelledby="faq-title">
+                <div class="section-header">
+                    <span class="eyebrow">FAQ</span>
+                    <h2 id="faq-title" class="gradient">Questions, answered</h2>
+                    <p>Everything you need to know before deploying your own form.</p>
+                </div>
+                <div class="faq-list">
+                    <details class="faq-item">
+                        <summary>Do visitors need a GitHub account?</summary>
+                        <p>
+                            No. Visitors only see the form and send a normal POST request to your serverless
+                            function. The GitHub App credentials live on the server and are never exposed in the
+                            browser.
+                        </p>
+                    </details>
+                    <details class="faq-item">
+                        <summary>Where do messages live?</summary>
+                        <p>
+                            As comments on GitHub Discussions in the repository you choose. Anyone with read access
+                            to that repository can read them, so keep the backend repository private if submissions
+                            contain personal data.
+                        </p>
+                    </details>
+                    <details class="faq-item">
+                        <summary>Is it really free?</summary>
+                        <p>
+                            Yes. The code is MIT licensed, and GitHub Discussions plus Cloudflare Pages, Netlify or
+                            Vercel free tiers cover typical contact-form traffic at no cost.
+                        </p>
+                    </details>
+                    <details class="faq-item">
+                        <summary>Can I use the form on a different website?</summary>
+                        <p>
+                            Yes. Open the <button type="button" class="inline-link" data-navigate="embed">Embed</button>
+                            page on your deployment to copy a ready-made snippet, then add the other site's origin
+                            to <code>ALLOWED_ORIGINS</code> on the backend. One backend can serve many projects.
+                        </p>
+                    </details>
+                    <details class="faq-item">
+                        <summary>Can I rebrand it or change the form fields?</summary>
+                        <p>
+                            Everything public — brand name, categories, endpoint, showcase entries, optional subject
+                            field and Turnstile key — is configured in <code>public/config.js</code>. The widget
+                            accepts attributes for categories, site label, heading, intro and subject too.
+                        </p>
+                    </details>
+                    <details class="faq-item">
+                        <summary>Is spam protection included?</summary>
+                        <p>
+                            Yes. Every submission goes through a honeypot field, a submission-timing check, input
+                            validation and optional Cloudflare Turnstile verification. Add edge rate limiting on your
+                            host for busy public deployments.
+                        </p>
+                    </details>
+                </div>
+            </section>
         </section>
 
         <section id="view-features" class="view hidden">
             <div class="section-header">
+                <span class="eyebrow">Features</span>
                 <h2 class="gradient">Engineered for Privacy</h2>
                 <p>Built on the GitHub App framework for zero-leak submissions.</p>
             </div>
@@ -100,21 +242,120 @@
                 <div class="card">
                     <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
                     <h3>One-File Config</h3>
-                    <p>Rename it, rebrand it and redefine the categories by editing a single <code>config.js</code>.</p>
+                    <p>Rebrand it, rename categories and add showcase entries by editing a single <code>config.js</code>.</p>
                 </div>
                 <div class="card">
                     <i data-lucide="code" aria-hidden="true"></i>
                     <h3>Drop-in Widget</h3>
-                    <p>Add one script tag and a <code>&lt;threadquill-form&gt;</code> element to any static page — no rebuild or framework needed.</p>
+                    <p>Add one script tag and a <code>&lt;formz4u-form&gt;</code> element to any static page — no rebuild or framework needed.</p>
+                </div>
+                <div class="card">
+                    <i data-lucide="heart-handshake" aria-hidden="true"></i>
+                    <h3>MIT Licensed</h3>
+                    <p>Star it, fork it, rebrand it and adapt it freely for your own static sites.</p>
                 </div>
             </div>
 
-            <button type="button" class="btn-shine" data-navigate="contact">Try the Form</button>
+            <div class="view-actions">
+                <button type="button" class="btn-shine" data-navigate="embed">Get the embed code</button>
+                <button type="button" class="btn-outline" data-navigate="contact">Try the form</button>
+            </div>
+        </section>
+
+        <section id="view-embed" class="view hidden">
+            <div class="section-header">
+                <span class="eyebrow">Drop-in widget</span>
+                <h2 class="gradient">Add this form to any static site</h2>
+                <p>
+                    Copy the snippet below into your own page. The site URL is detected automatically from the page
+                    you are on now — no build step or framework required.
+                </p>
+            </div>
+
+            <div class="embed-layout">
+                <div class="embed-panel">
+                    <div class="embed-origin-row">
+                        <div>
+                            <span class="field-label">Detected site URL</span>
+                            <code id="embed-origin-url" class="origin-url">https://your-formz4u-site.example</code>
+                            <p class="embed-hint" data-origin-note>Detected automatically from the current page URL.</p>
+                        </div>
+                        <button type="button" class="copy-btn" data-copy-target="#embed-origin-url">
+                            <i data-lucide="copy" aria-hidden="true"></i>
+                            <span data-copy-label>Copy URL</span>
+                        </button>
+                    </div>
+
+                    <label class="embed-label" for="embed-site-label">Site label <span>(optional)</span></label>
+                    <input id="embed-site-label" type="text" maxlength="80" placeholder="e.g. my-portfolio"
+                        autocomplete="off">
+                    <p class="embed-hint">
+                        Added as <code>site="…"</code> so you can tell submissions from different projects apart.
+                        Leave it empty to use the request host automatically.
+                    </p>
+
+                    <div class="snippet-card">
+                        <div class="snippet-header">
+                            <span>HTML embed snippet</span>
+                            <button type="button" class="copy-btn" data-copy-target="#embed-snippet-code">
+                                <i data-lucide="copy" aria-hidden="true"></i>
+                                <span data-copy-label>Copy code</span>
+                            </button>
+                        </div>
+                        <pre class="snippet-code"><code id="embed-snippet-code"></code></pre>
+                    </div>
+                    <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
+
+                    <div class="embed-actions">
+                        <button type="button" class="btn-shine" data-navigate="contact">Preview the form</button>
+                        <a class="btn-outline btn-link"
+                            href="https://github.com/Automationxperts/contact-form/blob/main/docs/EMBED.md"
+                            target="_blank" rel="noopener noreferrer" data-brand-docs="EMBED.md">
+                            <i data-lucide="book-open" aria-hidden="true"></i> Read the embed guide
+                        </a>
+                    </div>
+                </div>
+
+                <aside class="embed-steps">
+                    <h3>How to use it on another site</h3>
+                    <ol class="instruction-list">
+                        <li>
+                            <strong>Paste the snippet</strong>
+                            <p>Drop it into the HTML of any static page where you want the form to appear. The script
+                                is deferred, so it never blocks rendering.</p>
+                        </li>
+                        <li>
+                            <strong>Allow the other site's origin</strong>
+                            <p>If the page lives on a different domain, add its exact origin to
+                                <code>ALLOWED_ORIGINS</code> on this backend (comma-separated, no trailing slash):</p>
+                            <pre class="mini-code"><code>ALLOWED_ORIGINS=https://your-site.example</code></pre>
+                        </li>
+                        <li>
+                            <strong>That's it — no visitor login</strong>
+                            <p>Visitors just fill in the form. The widget posts to <code>/api/github-submit</code>;
+                                your serverless function delivers the message to GitHub Discussions using a GitHub App
+                                installation token.</p>
+                        </li>
+                        <li>
+                            <strong>Customise if you want</strong>
+                            <p>Add <code>subject="true"</code>, change categories, set <code>turnstile-key</code> for
+                                Cloudflare Turnstile, or theme it with CSS variables. The full attribute list is in
+                                the embed guide.</p>
+                        </li>
+                    </ol>
+                    <div class="embed-help">
+                        <p>Need a hand or want your site featured?</p>
+                        <a href="mailto:formz4u@automationexpert.dpdns.org"
+                            data-brand-contact>formz4u@automationexpert.dpdns.org</a>
+                    </div>
+                </aside>
+            </div>
         </section>
 
         <section id="view-showcase" class="view hidden">
             <div class="section-header">
-                <h2 class="gradient" data-showcase-title>Projects using Threadquill</h2>
+                <span class="eyebrow">Projects</span>
+                <h2 class="gradient" data-showcase-title>Projects using Formz4u</h2>
                 <p data-showcase-description>Real static sites collecting messages with GitHub Discussions.</p>
             </div>
 
@@ -130,7 +371,9 @@
             <div class="form-container">
                 <div id="contact-ui">
                     <h2>Send a Message</h2>
-                    <p class="form-intro">Choose a category to route your message to the right thread.</p>
+                    <p class="form-intro">
+                        Choose a category to route your message to the right thread. No GitHub account needed.
+                    </p>
 
                     <div id="form-error" class="form-error hidden" role="alert" aria-live="assertive"></div>
 
@@ -183,7 +426,7 @@
                 <div id="success-ui" class="hidden">
                     <i data-lucide="check-circle" aria-hidden="true"></i>
                     <h2>Message sent</h2>
-                    <p>Your message was securely logged in the GitHub backend. You'll hear back soon.</p>
+                    <p>Your message was delivered to the site owner's GitHub Discussions. You'll hear back soon.</p>
                     <button type="button" class="btn-secondary" data-navigate="home">Return home</button>
                 </div>
             </div>
@@ -191,11 +434,22 @@
     </main>
 
     <footer>
-        <p data-brand-copyright>© Threadquill Contributors</p>
-        <p class="footer-meta">
-            Open source under the MIT License —
+        <p data-brand-copyright>© Formz4u Contributors</p>
+        <p class="footer-links">
+            <a href="mailto:formz4u@automationexpert.dpdns.org" data-brand-contact>formz4u@automationexpert.dpdns.org</a>
+            <span aria-hidden="true">·</span>
             <a href="https://github.com/Automationxperts/contact-form" target="_blank" rel="noopener noreferrer"
-                data-brand-repo>view on GitHub</a>
+                data-brand-repo>GitHub</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/Automationxperts/contact-form/blob/main/docs/SETUP.md" target="_blank"
+                rel="noopener noreferrer" data-brand-docs="SETUP.md">Setup guide</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/Automationxperts/contact-form/fork" target="_blank" rel="noopener noreferrer"
+                data-brand-fork>Fork</a>
+        </p>
+        <p class="footer-meta">
+            Open source under the MIT License — if you like Formz4u and adapt it, star and fork the repo and feel free
+            to use it.
         </p>
     </footer>
 
