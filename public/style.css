@@ -574,8 +574,6 @@ a.btn-shine, a.btn-outline { text-decoration: none; }
 .card h3 { margin-bottom: 12px; font-size: 1.5rem; font-weight: 700; }
 .card p { color: var(--text-muted); font-size: 1rem; }
 
-#view-features .btn-shine { margin-top: 40px; }
-
 /* 7. Contact Form & Success System */
 .form-container {
     background: var(--surface);
@@ -958,6 +956,11 @@ footer {
     border-top: 1px solid var(--border);
     font-size: 0.95rem;
     color: var(--text-muted);
+}
+
+.footer-brand {
+    font-weight: 600;
+    margin-bottom: 4px;
 }
 
 .footer-links {

@@ -18,6 +18,7 @@
   ],
   "type": "module",
   "license": "MIT",
+  "author": "AutomationExpert (https://automationexpert.dpdns.org)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Automationxperts/contact-form.git"

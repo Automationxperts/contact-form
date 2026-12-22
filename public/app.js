@@ -38,6 +38,17 @@ const branding = {
       });
     }
 
+    if (brand.website) {
+      document.querySelectorAll('[data-brand-website]').forEach((el) => {
+        el.setAttribute('href', brand.website);
+      });
+    } else {
+      document.querySelectorAll('[data-brand-website]').forEach((el) => {
+        el.removeAttribute('href');
+      });
+    }
+    this.setText('[data-brand-website-label]', brand.websiteLabel);
+
     const contactEmail = (CONFIG.showcase || {}).contactEmail;
     if (contactEmail) {
       document.querySelectorAll('[data-brand-contact]').forEach((el) => {

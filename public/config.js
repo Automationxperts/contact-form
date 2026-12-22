@@ -15,7 +15,9 @@ window.FORMZ4U_CONFIG = {
     description:
       'Collect messages without a database or subscription. Submissions land in GitHub Discussions you control — visitors never sign in.',
     // Shown in the footer. Set to your name or organisation.
-    owner: 'Formz4u Contributors',
+    owner: 'AutomationExpert',
+    website: 'https://automationexpert.dpdns.org',
+    websiteLabel: 'AutomationExpert',
     repoUrl: 'https://github.com/Automationxperts/contact-form',
   },
 

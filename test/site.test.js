@@ -9,6 +9,8 @@ describe('Formz4u branding and embed page', () => {
     const config = read('public/config.js');
     assert.match(config, /window\.FORMZ4U_CONFIG\s*=/);
     assert.match(config, /name:\s*'Formz4u'/);
+    assert.match(config, /owner:\s*'AutomationExpert'/);
+    assert.match(config, /website:\s*'https:\/\/automationexpert\.dpdns\.org'/);
     assert.match(config, /contactEmail:\s*'formz4u@automationexpert\.dpdns\.org'/);
     assert.doesNotMatch(config, /threadquill|admin@automationexpert/i);
 
@@ -37,7 +39,13 @@ describe('Formz4u branding and embed page', () => {
     assert.match(html, /id="embed-site-label"/);
     assert.match(html, /star and fork/i);
     assert.match(html, /formz4u@automationexpert\.dpdns\.org/);
+    assert.match(html, /A product by/);
+    assert.match(html, /https:\/\/automationexpert\.dpdns\.org/);
+    assert.match(html, /data-brand-website/);
     assert.doesNotMatch(html, /threadquill|admin@automationexpert/i);
+
+    const css = read('public/style.css');
+    assert.doesNotMatch(css, /#view-features\s+\.btn-shine\s*\{\s*margin-top/);
 
     const app = read('public/app.js');
     assert.match(app, /window\.location/);

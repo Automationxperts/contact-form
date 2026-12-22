@@ -7,6 +7,8 @@
 No database. No monthly fee. No third party reading your visitors' messages.
 Visitors never sign in to GitHub — only your serverless function talks to the API.
 
+A product by [AutomationExpert](https://automationexpert.dpdns.org).
+
 [![CI](https://github.com/Automationxperts/contact-form/actions/workflows/ci.yml/badge.svg)](https://github.com/Automationxperts/contact-form/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -126,6 +128,8 @@ window.FORMZ4U_CONFIG = {
     tagline: 'Talk to a human.',
     description: 'We usually reply within one business day.',
     owner: 'Acme Inc.',
+    website: 'https://acme.example',
+    websiteLabel: 'Acme Inc.',
     repoUrl: 'https://github.com/acme/website',
   },
   endpoint: '/api/github-submit',
@@ -149,7 +153,9 @@ window.FORMZ4U_CONFIG = {
 ```
 
 `showcase.contactEmail` is also used for the footer and Embed page help link.
-For this repository's deployment it is set to
+`brand.website` and `brand.websiteLabel` drive the "A product by …" footer
+attribution. For this repository's deployment, the owner/website is
+[AutomationExpert](https://automationexpert.dpdns.org) and the contact email is
 `formz4u@automationexpert.dpdns.org`.
 
 Credentials live in environment variables — see [`.env.example`](.env.example):
@@ -246,7 +252,8 @@ npm test              # Node's built-in test runner
 
 ## Use it, adapt it, share it
 
-Formz4u is free and open source under the MIT license. If you like this project
+Formz4u is free and open source under the MIT license, built by
+[AutomationExpert](https://automationexpert.dpdns.org). If you like this project
 and adapt it, **star and fork the GitHub repo and feel free to use it** for your
 own static sites. You can rebrand it through [`public/config.js`](public/config.js)
 and swap the widget name in [`public/embed.js`](public/embed.js) without touching

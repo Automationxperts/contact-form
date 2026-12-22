@@ -25,6 +25,10 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 - Manual **Run workflow** backfill for the CSV export: enter a Discussion number
   to append every bot-authored comment not already in `data/submissions.csv`.
 - Browser back/forward navigation between views now works, including deep links.
+- Footer and home-page attribution: "A product by AutomationExpert" with a link
+  to <https://automationexpert.dpdns.org>, configurable through `brand.website`
+  and `brand.websiteLabel` in `public/config.js`.
+- Added AutomationExpert as package author and updated the MIT copyright holder.
 
 ### Changed
 
@@ -43,6 +47,8 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   fence and strips protective backticks around neutralised `@mentions` and
   references.
 - Vercel adapter passes only the first `x-forwarded-for` address to Turnstile.
+- Removed the stray top margin on the Features page primary button so "Get the
+  embed code" and "Try the form" align correctly in the action row.
 
 - **Renamed the project from Threadquill to Formz4u** across the site, docs,
   package metadata, default User-Agent, config global
