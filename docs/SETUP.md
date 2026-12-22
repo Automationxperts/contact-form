@@ -202,7 +202,7 @@ function uses the GitHub App credentials.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `The contact form is not configured correctly.` | A required environment variable is missing or `DISCUSSION_IDS` is not valid JSON | Check the function logs — the exact missing variable is logged server-side |
+| `The contact form is not configured correctly.` | A required environment variable is missing or `DISCUSSION_IDS` is not valid JSON | Check the function logs — the exact missing variable is logged server-side. Confirm the variable is set for the active environment (Production vs Preview) and redeploy after changing it |
 | `Unknown inquiry type.` | A `value` in `config.js` has no matching key in `DISCUSSION_IDS` | Make the keys match exactly (lower-case) |
 | `Origin not allowed.` | The requesting origin is not in `ALLOWED_ORIGINS`, or no allow-list is set and the request is cross-origin | Add the origin, including the scheme and without a trailing slash; unset `ALLOWED_ORIGINS` only allows same-origin requests |
 | `Invalid JSON body.` | The request body was not valid JSON | Send JSON from the form/widget or check a custom integration |

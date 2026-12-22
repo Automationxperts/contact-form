@@ -77,8 +77,11 @@ npm run dev:netlify   # http://localhost:8888
 1. **Add New → Project**, select your fork.
 2. Framework preset: **Other**. `vercel.json` sets the output directory.
 3. **Settings → Environment Variables**: add the variables from
-   [SETUP.md](SETUP.md#6-deploy). Mark `GH_PRIVATE_KEY` as sensitive.
-4. Deploy.
+   [SETUP.md](SETUP.md#6-deploy) and make sure they are scoped to
+   **Production** (and **Preview** if you use preview deployments). Mark
+   `GH_PRIVATE_KEY` as sensitive.
+4. Deploy or redeploy — environment variable changes only apply to new
+   deployments.
 
 ```bash
 npm install -g vercel

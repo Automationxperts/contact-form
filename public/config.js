@@ -26,7 +26,12 @@ window.FORMZ4U_CONFIG = {
   /* ------------------------------------------------------------------ */
   // Same-origin by default. Point this at an absolute URL if you host the
   // function separately from the site (remember to set ALLOWED_ORIGINS).
-  endpoint: '/api/github-submit',
+  // The public Vercel deployment uses the Cloudflare-hosted backend, where the
+  // GitHub App credentials are configured; forks keep the same-origin default.
+  endpoint:
+    typeof window !== 'undefined' && window.location?.hostname === 'formz4u.vercel.app'
+      ? 'https://contact-form-5he.pages.dev/api/github-submit'
+      : '/api/github-submit',
 
   // Optional label for this site when one backend serves several projects.
   // Leave empty to use the request origin automatically.

@@ -41,6 +41,13 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Environment values with surrounding quotes, trailing whitespace or a UTF-8
+  BOM are normalised before validation, so pasted secrets, origins and
+  `DISCUSSION_IDS` JSON no longer fail with `The contact form is not configured
+  correctly.` or silently lose origins.
+- The public Vercel deployment sends form submissions to the Cloudflare Pages
+  backend where the GitHub App credentials are configured, while forks and
+  other hosts keep the same-origin `/api/github-submit` endpoint.
 - Single-line submission fields (name, subject, site, type) collapse newlines so
   they cannot forge extra `**Field:**` header lines in Discussion comments.
 - CSV export now ignores `**Subject:**` / `**Site:**` lines inside the message

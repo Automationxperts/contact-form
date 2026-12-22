@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import vm from 'node:vm';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+function loadPublicConfig(hostname) {
+  const context = { window: { location: { hostname } } };
+  vm.runInNewContext(read('public/config.js'), context);
+  return context.window.FORMZ4U_CONFIG;
+}
 
 describe('Formz4u branding and embed page', () => {
   it('uses Formz4u branding and the configured contact email', () => {
@@ -15,6 +22,15 @@ describe('Formz4u branding and embed page', () => {
     assert.doesNotMatch(config, /threadquill|admin@automationexpert/i);
 
     assert.match(read('lib/config.js'), /formz4u-contact-form/);
+  });
+
+  it('keeps the endpoint same-origin except on the public Vercel host', () => {
+    assert.equal(loadPublicConfig('localhost').endpoint, '/api/github-submit');
+    assert.equal(loadPublicConfig('contact-form-5he.pages.dev').endpoint, '/api/github-submit');
+    assert.equal(
+      loadPublicConfig('formz4u.vercel.app').endpoint,
+      'https://contact-form-5he.pages.dev/api/github-submit',
+    );
   });
 
   it('ships a Formz4u widget and example', () => {
