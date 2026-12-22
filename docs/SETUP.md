@@ -121,7 +121,7 @@ Edit [public/config.js](../public/config.js). It contains no secrets and is the
 only file most people need to touch:
 
 ```js
-window.THREADQUILL_CONFIG = {
+window.FORMZ4U_CONFIG = {
   brand: {
     name: 'Acme Support',
     tagline: 'Talk to a human.',
@@ -137,7 +137,7 @@ window.THREADQUILL_CONFIG = {
   ],
   showSubjectField: true,
   showcase: {
-    title: 'Projects using Threadquill',
+    title: 'Projects using Formz4u',
     description: 'Real static sites collecting messages with GitHub Discussions.',
     contactEmail: 'you@example.com',
     contactNote: 'If you wish to have your site here, get in touch:',
@@ -151,10 +151,12 @@ window.THREADQUILL_CONFIG = {
 
 To add a project to the **Projects** page later, append an entry to
 `showcase.sites`. The `contactEmail` powers the "If you wish to have your site
-here, contact…" note at the bottom of that page.
+here, contact…" note on that page, the footer contact link and the Embed page
+help link.
 
-If you only want to use the form on an existing site without deploying this
-landing page, follow [EMBED.md](EMBED.md) instead.
+Once deployed, open the **Embed** page on your site to see the auto-detected URL
+and copy the widget snippet. If you only want to use the form on an existing
+site without deploying this landing page, follow [EMBED.md](EMBED.md) instead.
 
 ## 6. Deploy
 

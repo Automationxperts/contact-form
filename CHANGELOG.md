@@ -4,6 +4,36 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-22
+
+### Added
+
+- **Embed** page on the site that auto-detects the deployed origin from
+  `window.location.origin`, fills in the `<script>` and `<formz4u-form>` snippet,
+  and provides working copy buttons (with a clipboard fallback) plus an optional
+  site-label field that updates the snippet live.
+- Landing page quick-start steps, highlights strip, FAQ and an open-source
+  callout linking to the GitHub repo and fork URL.
+- Visible adoption guideline: if you like this project and adapt it, star and
+  fork the GitHub repo and feel free to use it.
+- Accessible mobile navigation toggle so every page stays reachable on small
+  screens.
+- `public/robots.txt`, improved social metadata, theme-color and refreshed
+  favicon.
+- Static regression tests covering branding, contact email, the widget name and
+  the embed section.
+
+### Changed
+
+- **Renamed the project from Threadquill to Formz4u** across the site, docs,
+  package metadata, default User-Agent, config global
+  (`window.FORMZ4U_CONFIG`), widget custom element (`<formz4u-form>`), widget
+  events (`formz4u:success`, `formz4u:error`) and CSS variables (`--f4u-*`).
+- Contact email is now `formz4u@automationexpert.dpdns.org` in the showcase,
+  footer and Embed page help link.
+- Widget, example and documentation links now point to Formz4u and explain how
+  the auto-detected snippet works on other static sites.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added

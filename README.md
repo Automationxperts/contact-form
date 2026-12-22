@@ -1,6 +1,6 @@
 <div align="center">
 
-# Threadquill
+# Formz4u
 
 **Open-source forms for static sites. Submissions land in your GitHub Discussions.**
 
@@ -29,19 +29,18 @@ Static sites can't process forms. The usual answers all have a catch:
 | Google Forms | Off-brand, and Google processes your visitors' data |
 | Roll your own + database | A database, a schema, backups and a bill, for a contact form |
 
-Threadquill posts each submission as a comment on a GitHub Discussion in a
+Formz4u posts each submission as a comment on a GitHub Discussion in a
 repository you own. You already have notifications, search, threading, an audit
 trail and webhooks. You pay nothing.
 
-> **About the name:** earlier drafts used *GitConnect* and *OSForms*. Both collide
-> with existing products/domains (gitconnected.com, osforms.com), so the project
-> was renamed **Threadquill** — forms writing into discussion threads. The MIT
-> license lets you fork and rebrand it for your own project.
+> **About the name:** Formz4u — forms for you. The MIT license lets you fork and
+> rebrand it for your own project.
 
 ## Features
 
 - **Deploy anywhere** — one codebase runs unchanged on Cloudflare Pages, Netlify and Vercel free tiers
-- **Drop-in widget** — add one `<script>` and `<threadquill-form>` to any static page; Shadow DOM keeps your styles isolated
+- **Drop-in widget** — add one `<script>` and `<formz4u-form>` to any static page; Shadow DOM keeps your styles isolated
+- **In-site embed page** — auto-detects the deployed site URL and shows a copy-ready snippet with working copy buttons
 - **No visitor sign-in** — the browser posts to your function; the function authenticates with a GitHub App installation token
 - **Write-only by design** — no code path can read, list or query submissions; the API never returns a thread URL
 - **Spam resistant** — honeypot field, submission-timing check and optional [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)
@@ -49,10 +48,11 @@ trail and webhooks. You pay nothing.
 - **Origin allow-listing** — with `ALLOWED_ORIGINS` unset, only same-origin browser requests are accepted
 - **Multi-site attribution** — one backend can serve all your projects; every comment and CSV row can include a `Site` label
 - **One-file configuration** — rebrand it, define categories and add showcase entries in [`public/config.js`](public/config.js)
-- **Showcase page** — list projects using Threadquill and show a configurable "contact me to be added" note
+- **Showcase page** — list projects using Formz4u and show a configurable "contact me to be added" note
+- **Polished landing page** — quick-start steps, FAQ, open-source callout and contact details built in
 - **CSV export** — an included workflow appends every submission to a spreadsheet-safe CSV (with a `Site` column)
 - **No build step** — plain ES modules, one runtime dependency, small vanilla JS
-- **Accessible** — labelled inputs, keyboard navigation, skip link, `prefers-reduced-motion`, live error announcements
+- **Accessible** — labelled inputs, keyboard navigation, skip link, `prefers-reduced-motion`, live error announcements, responsive mobile menu
 
 ## Quick start
 
@@ -68,21 +68,22 @@ Then:
 
 1. Create a GitHub App with `Discussions: Read & write` and install it on one repository → **[SETUP.md](docs/SETUP.md)**
 2. Create one Discussion thread per form category and collect their node IDs
-3. Edit [`public/config.js`](public/config.js) with your branding, categories and showcase entries
+3. Edit [`public/config.js`](public/config.js) with your branding, categories, contact email and showcase entries
 4. Deploy and set the environment variables → **[DEPLOY.md](docs/DEPLOY.md)**
 
 ## Use it in another static site
 
-Deploy the backend once, then add the widget to any existing static page:
+Open the **Embed** page on your deployed site: it detects the current URL and
+renders a copy-ready snippet with a copy button. You can also write it by hand:
 
 ```html
 <script src="https://forms.your-domain.example/embed.js" defer></script>
 
-<threadquill-form
+<formz4u-form
   endpoint="https://forms.your-domain.example/api/github-submit"
   site="my-portfolio"
   categories="general:General Inquiry,bug:Report a Bug"
-></threadquill-form>
+></formz4u-form>
 ```
 
 Set `ALLOWED_ORIGINS` on the backend to the site's origin, and you're done. No
@@ -119,7 +120,7 @@ backend repository **private** if submissions contain personal data.
 `public/config.js` is public by design and contains no secrets:
 
 ```js
-window.THREADQUILL_CONFIG = {
+window.FORMZ4U_CONFIG = {
   brand: {
     name: 'Acme Support',
     tagline: 'Talk to a human.',
@@ -135,7 +136,7 @@ window.THREADQUILL_CONFIG = {
   ],
   showSubjectField: true,
   showcase: {
-    title: 'Projects using Threadquill',
+    title: 'Projects using Formz4u',
     description: 'Real static sites collecting messages with GitHub Discussions.',
     contactEmail: 'you@example.com',
     contactNote: 'If you wish to have your site here, get in touch:',
@@ -147,8 +148,9 @@ window.THREADQUILL_CONFIG = {
 };
 ```
 
-The old `window.GITCONNECT_CONFIG` global is still read as a fallback for
-existing deployments.
+`showcase.contactEmail` is also used for the footer and Embed page help link.
+For this repository's deployment it is set to
+`formz4u@automationexpert.dpdns.org`.
 
 Credentials live in environment variables — see [`.env.example`](.env.example):
 
@@ -198,7 +200,7 @@ misconfigured · `502` GitHub unavailable.
 ## Project structure
 
 ```text
-public/          Static site — index.html, embed.js, app.js, style.css, config.js
+public/          Static site — index.html, embed.js, app.js, style.css, config.js, robots.txt
 lib/             Platform-agnostic backend logic (start here)
 api/             Vercel + Netlify entry point (thin re-export)
 functions/api/   Cloudflare Pages entry point (thin re-export)
@@ -217,10 +219,23 @@ npm run lint          # ESLint
 npm test              # Node's built-in test runner
 ```
 
+## Use it, adapt it, share it
+
+Formz4u is free and open source under the MIT license. If you like this project
+and adapt it, **star and fork the GitHub repo and feel free to use it** for your
+own static sites. You can rebrand it through [`public/config.js`](public/config.js)
+and swap the widget name in [`public/embed.js`](public/embed.js) without touching
+the backend.
+
+Want your project listed on the **Projects** page? Email
+[formz4u@automationexpert.dpdns.org](mailto:formz4u@automationexpert.dpdns.org)
+or open a pull request adding it to `showcase.sites`.
+
 ## Roadmap
 
 - [x] Drop-in embeddable widget (`<script>` tag, no page rebuild)
 - [x] Multi-site attribution and configurable showcase page
+- [x] In-site embed guide with auto-detected site URL and copy buttons
 - [ ] File attachment support via GitHub's asset upload
 - [ ] Optional email auto-reply to the submitter
 - [ ] Slack / Discord notification workflow

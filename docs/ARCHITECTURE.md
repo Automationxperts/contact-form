@@ -38,10 +38,11 @@ sequenceDiagram
 ```
 public/                 Static site — no build step
   config.js             The only file most adopters edit. Contains no secrets.
-  app.js                Branding, routing, theme, showcase, form submission
-  embed.js              Drop-in <threadquill-form> widget (Shadow DOM)
+  app.js                Branding, routing, theme, showcase, embed snippets, form submission
+  embed.js              Drop-in <formz4u-form> widget (Shadow DOM)
   index.html            Markup with data-brand-* / data-showcase-* hooks
   style.css             Design tokens + components
+  robots.txt            Search-engine crawl policy
   _headers              Security headers (Cloudflare Pages)
 
 lib/                    Platform-agnostic backend
@@ -54,7 +55,7 @@ lib/                    Platform-agnostic backend
 api/github-submit.js         Vercel (default export) + Netlify (handler export)
 functions/api/github-submit.js  Cloudflare Pages (onRequestPost/onRequestOptions)
 examples/embed.html          Copy-paste widget integration example
-docs/EMBED.md                Using Threadquill in other static sites
+docs/EMBED.md                Using Formz4u in other static sites
 ```
 
 The two entry points are three lines each. **All logic lives in `lib/`**, which

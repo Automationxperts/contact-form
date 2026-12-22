@@ -111,8 +111,10 @@ You can point every project site at the same deployed backend:
 
 1. Add all site origins to `ALLOWED_ORIGINS`.
 2. Either use the drop-in widget with `site="project-name"` or set `site` in each
-   site's `public/config.js`. If omitted, Threadquill records the request origin host.
-3. See [EMBED.md](EMBED.md) for the full drop-in snippet and widget attributes.
+   site's `public/config.js`. If omitted, Formz4u records the request origin host.
+3. Open the **Embed** page on the deployed Formz4u site to copy a snippet with the
+   auto-detected URL, or see [EMBED.md](EMBED.md) for the full drop-in snippet and
+   widget attributes.
 
 Both the Discussion comment and the exported CSV include a `Site` field so you
 can tell submissions apart.

@@ -3,6 +3,11 @@
 Thanks for taking the time to contribute. This project is small on purpose —
 no build step, no framework, no bundler — so contributions should keep it that way.
 
+Using Formz4u in your own project does not require contributing. If you like this
+project and adapt it, **star and fork the
+[GitHub repo](https://github.com/Automationxperts/contact-form) and feel free to
+use it**. The MIT license lets you rebrand and publish your own version.
+
 ## Getting started
 
 ```bash

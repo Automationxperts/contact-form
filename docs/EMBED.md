@@ -1,6 +1,6 @@
-# Using Threadquill in another project
+# Using Formz4u in another project
 
-There are two ways to adopt Threadquill:
+There are two ways to adopt Formz4u:
 
 1. **Drop-in widget** — keep your existing static site and add one script plus one tag.
 2. **Full hosted site** — deploy this repository as-is and customise `public/config.js`.
@@ -12,18 +12,26 @@ sign in: only the backend talks to GitHub using a GitHub App installation token.
 
 ## Option A: drop-in widget (recommended for existing sites)
 
-Deploy the Threadquill backend once (see [SETUP.md](SETUP.md) and
+Deploy the Formz4u backend once (see [SETUP.md](SETUP.md) and
 [DEPLOY.md](DEPLOY.md)), then add two lines to any static page:
 
 ```html
 <script src="https://forms.your-domain.example/embed.js" defer></script>
 
-<threadquill-form
+<formz4u-form
   endpoint="https://forms.your-domain.example/api/github-submit"
   site="my-portfolio"
   categories="general:General Inquiry,bug:Report a Bug"
-></threadquill-form>
+></formz4u-form>
 ```
+
+The deployed site includes an **Embed** page that does this for you: it detects
+the site URL from `window.location.origin` (for example `http://localhost:8788`
+during development or `https://forms4u.automationexpert.dpdns.org` in
+production), fills in the script and endpoint URLs, and offers copy buttons for
+the snippet and the detected URL. You can also add an optional site label there
+and watch the snippet update immediately. The copied snippet works on any other
+static site once that site's origin is allowed by the backend.
 
 Or copy `public/embed.js` into your project's static assets and use a relative
 `src="/embed.js"` if your host serves it.
@@ -46,7 +54,7 @@ work.
 A single deployment can serve many static sites:
 
 1. Add every site's origin to `ALLOWED_ORIGINS`.
-2. Give each site a stable `site="..."` attribute (or omit it and Threadquill uses
+2. Give each site a stable `site="..."` attribute (or omit it and Formz4u uses
    the request's origin host).
 3. Keep the category values in each widget matching the keys in `DISCUSSION_IDS`.
 
@@ -69,9 +77,9 @@ The widget uses a Shadow DOM, so host-page CSS does not leak in or out. To match
 your brand, set CSS custom properties on the element:
 
 ```css
-threadquill-form {
-  --tq-accent: #16a34a;
-  --tq-radius: 10px;
+formz4u-form {
+  --f4u-accent: #16a34a;
+  --f4u-radius: 10px;
 }
 ```
 
@@ -79,11 +87,11 @@ threadquill-form {
 
 The widget dispatches bubbling custom events:
 
-- `threadquill:success` — submission returned `200`
-- `threadquill:error` — with `event.detail.message`
+- `formz4u:success` — submission returned `200`
+- `formz4u:error` — with `event.detail.message`
 
 ```js
-document.addEventListener('threadquill:success', () => {
+document.addEventListener('formz4u:success', () => {
   // e.g. analytics.track('contact_form_submitted')
 });
 ```
@@ -122,8 +130,8 @@ showcase: {
 },
 ```
 
-The `contactEmail` also powers the "If you wish to have your site here, contact…"
-note shown on the Showcase page.
+The `contactEmail` powers the "If you wish to have your site here, contact…"
+note on the Showcase page, the footer contact link and the Embed page help link.
 
 ---
 
@@ -133,3 +141,11 @@ note shown on the Showcase page.
 - Keep `ALLOWED_ORIGINS` tight; never ship `*` in production.
 - Enable Turnstile if the endpoint is public and you expect abuse.
 - Make the backend Discussions repository private if submissions contain personal data.
+
+---
+
+## Like Formz4u?
+
+If you like this project and adapt it, star and fork the
+[GitHub repo](https://github.com/Automationxperts/contact-form) and feel free to use
+it. The MIT license means you can rebrand and publish your own version.
