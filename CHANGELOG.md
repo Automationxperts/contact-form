@@ -22,8 +22,27 @@ this project adheres to [Semantic Versioning](https://semver.org/).
   favicon.
 - Static regression tests covering branding, contact email, the widget name and
   the embed section.
+- Manual **Run workflow** backfill for the CSV export: enter a Discussion number
+  to append every bot-authored comment not already in `data/submissions.csv`.
+- Browser back/forward navigation between views now works, including deep links.
 
 ### Changed
+
+- The CSV export logic moved into `scripts/export-csv.js` with unit tests for
+  masking, formula guarding, deduplication, pagination and legacy file migration
+  (including the older 5-column `main` branch format).
+- CI now runs on pushes to every branch, not just `main`.
+- `DEBUG` is parsed case-insensitively, and empty/null `elapsedMs` values are
+  treated as missing instead of an instant submission.
+
+### Fixed
+
+- Single-line submission fields (name, subject, site, type) collapse newlines so
+  they cannot forge extra `**Field:**` header lines in Discussion comments.
+- CSV export now ignores `**Subject:**` / `**Site:**` lines inside the message
+  fence and strips protective backticks around neutralised `@mentions` and
+  references.
+- Vercel adapter passes only the first `x-forwarded-for` address to Turnstile.
 
 - **Renamed the project from Threadquill to Formz4u** across the site, docs,
   package metadata, default User-Agent, config global

@@ -209,4 +209,6 @@ function uses the GitHub App credentials.
 | `Unable to deliver your message right now.` | GitHub rejected the call | Usually a bad private key, wrong installation ID, or the App lacks `Discussions: Read & write`. Set `DEBUG=true` locally to see the upstream message |
 | `error: Could not resolve "node:crypto"` on Cloudflare | `nodejs_compat` is not enabled | Add the `nodejs_compat` compatibility flag in the Pages dashboard **and** keep it in `wrangler.toml` |
 | Submissions silently rejected with 422 | The honeypot or timing check fired | Ensure the hidden `company` input is empty and the form is not auto-filled instantly |
-| CSV export workflow does nothing | The comment was not authored by the App bot | The workflow intentionally ignores human-written comments |
+| CSV export workflow does nothing | The comment was not authored by the App bot, or the manual run had no `discussion_number` input | The workflow intentionally ignores human-written comments; re-run manually with a Discussion number to backfill |
+| CSV export workflow does not trigger | The workflow file is not on the default branch | GitHub only fires `discussion_comment` workflows from the default branch — merge it there first |
+| `data/submissions.csv` is committed with unmasked emails | `EXPORT_INCLUDE_EMAIL` is set to `true` | Unset the repository variable; never enable it in a public repository |

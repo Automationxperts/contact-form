@@ -50,7 +50,7 @@ trail and webhooks. You pay nothing.
 - **One-file configuration** — rebrand it, define categories and add showcase entries in [`public/config.js`](public/config.js)
 - **Showcase page** — list projects using Formz4u and show a configurable "contact me to be added" note
 - **Polished landing page** — quick-start steps, FAQ, open-source callout and contact details built in
-- **CSV export** — an included workflow appends every submission to a spreadsheet-safe CSV (with a `Site` column)
+- **CSV export** — an included workflow appends every submission to a spreadsheet-safe CSV (`data/submissions.csv`) with a `Site` column and a manual backfill option
 - **No build step** — plain ES modules, one runtime dependency, small vanilla JS
 - **Accessible** — labelled inputs, keyboard navigation, skip link, `prefers-reduced-motion`, live error announcements, responsive mobile menu
 
@@ -197,6 +197,30 @@ Responses: `200 {"success": true}` · `400` invalid input or malformed JSON · `
 captcha rejected · `405` wrong method · `422` spam heuristics · `500`
 misconfigured · `502` GitHub unavailable.
 
+## CSV export
+
+When the workflow is present on the repository's default branch, every new
+submission comment authored by the GitHub App bot is appended to
+`data/submissions.csv` by
+[`.github/workflows/export-csv.yml`](.github/workflows/export-csv.yml).
+
+- Columns: `Date, Type, Name, Email, Subject, Message, CommentId, Site`
+- Emails are masked unless the repository variable `EXPORT_INCLUDE_EMAIL` is
+  set to `true` (do not enable this in a public repository).
+- Rows are deduplicated by `CommentId`, so the workflow is safe to re-run.
+- Values are CSV-quoted and guarded against spreadsheet formula injection.
+- Pre-`Site` 7-column files and the older `main` branch 5-column format are
+  migrated automatically when the next row is written.
+
+To **backfill** existing submissions (for example after merging the workflow or
+adding the `Site` column), open **Actions → Export submissions to CSV → Run
+workflow** and enter a Discussion number. Every bot-authored comment in that
+discussion that is not already in the CSV is appended; human-written comments
+are ignored. Leave the input empty to run a no-op check.
+
+The workflow needs `contents: write` permission and an unprotected default
+branch so `github-actions[bot]` can commit the CSV.
+
 ## Project structure
 
 ```text
@@ -204,6 +228,7 @@ public/          Static site — index.html, embed.js, app.js, style.css, config
 lib/             Platform-agnostic backend logic (start here)
 api/             Vercel + Netlify entry point (thin re-export)
 functions/api/   Cloudflare Pages entry point (thin re-export)
+scripts/         Tested CSV export workflow logic
 examples/        Copy-paste integration examples
 test/            Node test-runner suite
 docs/            Setup, embed, deployment and architecture guides

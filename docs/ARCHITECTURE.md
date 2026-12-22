@@ -54,6 +54,7 @@ lib/                    Platform-agnostic backend
 
 api/github-submit.js         Vercel (default export) + Netlify (handler export)
 functions/api/github-submit.js  Cloudflare Pages (onRequestPost/onRequestOptions)
+scripts/export-csv.js        Parsing, masking, formula guard, migration, manual backfill
 examples/embed.html          Copy-paste widget integration example
 docs/EMBED.md                Using Formz4u in other static sites
 ```
@@ -76,9 +77,11 @@ Everything crossing into the system from the browser is untrusted:
    references, then wraps the message in a code fence sized to be longer than
    any backtick run inside it, so user text cannot forge the `**Name:**` header
    fields that the export workflow parses.
-4. **Downstream** — the export workflow reads the comment body inside
+4. **Downstream** — the export workflow loads `scripts/export-csv.js` inside
    `actions/github-script` (JavaScript), never through `${{ }}` shell
-   interpolation, and CSV-quotes plus formula-guards every value.
+   interpolation. It parses header fields only before the `**Message:**` marker
+   so message text cannot spoof optional `Subject` or `Site` fields, and
+   CSV-quotes plus formula-guards every value.
 
 Errors flow the other way through a single funnel in `lib/handler.js`: only
 `ValidationError` messages reach the user. Everything else is logged and
