@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+describe('Formz4u branding and embed page', () => {
+  it('uses Formz4u branding and the configured contact email', () => {
+    const config = read('public/config.js');
+    assert.match(config, /window\.FORMZ4U_CONFIG\s*=/);
+    assert.match(config, /name:\s*'Formz4u'/);
+    assert.match(config, /contactEmail:\s*'formz4u@automationexpert\.dpdns\.org'/);
+    assert.doesNotMatch(config, /threadquill|admin@automationexpert/i);
+
+    assert.match(read('lib/config.js'), /formz4u-contact-form/);
+  });
+
+  it('ships a Formz4u widget and example', () => {
+    const widget = read('public/embed.js');
+    assert.match(widget, /customElements\.define\('formz4u-form'/);
+    assert.match(widget, /'formz4u:success'/);
+    assert.match(widget, /'formz4u:error'/);
+    assert.doesNotMatch(widget, /threadquill|--tq-/i);
+
+    const example = read('examples/embed.html');
+    assert.match(example, /<formz4u-form/);
+    assert.match(example, /formz4u:success/);
+    assert.doesNotMatch(example, /threadquill/i);
+  });
+
+  it('includes the auto-detected embed page with copyable snippets', () => {
+    const html = read('public/index.html');
+    assert.match(html, /id="view-embed"/);
+    assert.match(html, /id="embed-origin-url"/);
+    assert.match(html, /id="embed-snippet-code"/);
+    assert.match(html, /data-copy-target="#embed-snippet-code"/);
+    assert.match(html, /id="embed-site-label"/);
+    assert.match(html, /star and fork/i);
+    assert.match(html, /formz4u@automationexpert\.dpdns\.org/);
+    assert.doesNotMatch(html, /threadquill|admin@automationexpert/i);
+
+    const app = read('public/app.js');
+    assert.match(app, /window\.location/);
+    assert.match(app, /navigator\.clipboard/);
+    assert.match(app, /formz4u-form/);
+    assert.doesNotMatch(app, /threadquill|GITCONNECT/i);
+  });
+
+  it('keeps the public site free of the old name and email', () => {
+    const files = [
+      'public/index.html',
+      'public/app.js',
+      'public/config.js',
+      'public/embed.js',
+      'public/style.css',
+      'public/robots.txt',
+      'examples/embed.html',
+    ];
+    for (const file of files) {
+      assert.doesNotMatch(read(file), /threadquill|admin@automationexpert/i, `${file} still references old branding`);
+    }
+  });
+});
