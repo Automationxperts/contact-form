@@ -7,7 +7,7 @@ export default [
   js.configs.recommended,
 
   {
-    files: ['lib/**/*.js', 'api/**/*.js', 'functions/**/*.js', 'test/**/*.js'],
+    files: ['lib/**/*.js', 'api/**/*.js', 'functions/**/*.js', 'scripts/**/*.js', 'test/**/*.js'],
     languageOptions: {
       ecmaVersion: 2023,
       sourceType: 'module',

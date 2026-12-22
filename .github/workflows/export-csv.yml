@@ -10,9 +10,18 @@ name: Export submissions to CSV
 #   - Only comments authored by the GitHub App bot are processed.
 #   - Emails are masked unless the repo variable EXPORT_INCLUDE_EMAIL is 'true'.
 #     Do NOT enable that in a public repository.
+#
+# Manual runs: Actions -> Export submissions to CSV -> Run workflow, and enter
+# a Discussion number to backfill any bot submissions that are missing from the
+# CSV. Existing rows are deduplicated by CommentId.
 
 on:
     workflow_dispatch:
+        inputs:
+            discussion_number:
+                description: "Discussion number to backfill (all bot submissions not yet in the CSV)"
+                required: false
+                type: string
     discussion_comment:
         types: [created]
 
@@ -40,76 +49,13 @@ jobs:
                   INCLUDE_EMAIL: ${{ vars.EXPORT_INCLUDE_EMAIL }}
               with:
                   script: |
-                      const fs = require('node:fs');
                       const path = require('node:path');
-
-                      const comment = context.payload.comment;
-                      if (!comment) {
-                        core.info('No comment payload (manual run) — nothing to append.');
-                        core.setOutput('changed', 'false');
-                        return;
-                      }
-
-                      const body = String(comment.body || '');
-
-                      const field = (label) => {
-                        const match = body.match(new RegExp(`^\\*\\*${label}:\\*\\*\\s*(.*)$`, 'm'));
-                        return match ? match[1].trim() : '';
-                      };
-
-                      // The message is written inside a fenced block by lib/validate.js.
-                      const fenced = body.match(/\*\*Message:\*\*\s*\n+(`{3,})\n([\s\S]*?)\n\1/);
-                      const message = fenced ? fenced[2] : '';
-
-                      // Submitter emails are personal data. In a public repository they
-                      // are masked unless the repo variable EXPORT_INCLUDE_EMAIL is 'true'.
-                      const mask = (email) => {
-                        const [user, domain] = email.split('@');
-                        return user && domain ? `${user.slice(0, 2)}***@${domain}` : '';
-                      };
-                      const rawEmail = field('Email');
-                      const email = process.env.INCLUDE_EMAIL === 'true' ? rawEmail : mask(rawEmail);
-
-                      // Neutralise spreadsheet formula injection (=, +, -, @, tab, CR).
-                      const deFormula = (value) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` : value);
-                      const csv = (value) =>
-                        `"${deFormula(String(value).replace(/\r?\n/g, ' ').trim()).replace(/"/g, '""')}"`;
-
-                      const row = [
-                        comment.created_at,
-                        field('Type') || 'unknown',
-                        field('Name'),
-                        email,
-                        field('Subject'),
-                        message || 'No message content',
-                        comment.node_id,
-                        field('Site'),
-                      ].map(csv).join(',');
-
-                      const header = 'Date,Type,Name,Email,Subject,Message,CommentId,Site';
-                      const file = path.join('data', 'submissions.csv');
-                      fs.mkdirSync('data', { recursive: true });
-                      if (!fs.existsSync(file)) {
-                        fs.writeFileSync(file, `${header}\n`);
-                      } else {
-                        const existing = fs.readFileSync(file, 'utf8');
-                        const lines = existing.split(/\r?\n/);
-                        // Upgrade CSVs written before the Site column existed.
-                        if (!lines[0].split(',').includes('Site')) {
-                          const migrated = [header, ...lines.slice(1).filter(Boolean).map((line) => `${line.replace(/\r$/, '')},""`)];
-                          fs.writeFileSync(file, `${migrated.join('\n')}\n`);
-                        }
-                      }
-
-                      // The comment node id makes re-runs idempotent.
-                      if (fs.readFileSync(file, 'utf8').includes(comment.node_id)) {
-                        core.info('Submission already recorded.');
-                        core.setOutput('changed', 'false');
-                        return;
-                      }
-
-                      fs.appendFileSync(file, `${row}\n`);
-                      core.setOutput('changed', 'true');
+                      const { pathToFileURL } = require('node:url');
+                      const moduleUrl = pathToFileURL(
+                        path.join(process.env.GITHUB_WORKSPACE || process.cwd(), 'scripts', 'export-csv.js'),
+                      ).href;
+                      const { exportCsv } = await import(moduleUrl);
+                      await exportCsv({ github, context, core });
 
             - name: Commit and push
               if: steps.append.outputs.changed == 'true'
