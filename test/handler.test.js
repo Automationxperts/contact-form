@@ -199,4 +199,17 @@ describe('adapter submission paths', () => {
     const body = await response.json();
     assert.doesNotMatch(body.error, /secret detail/i);
   });
+
+  it('accepts DEBUG in any letter case', async () => {
+    globalThis.fetch = fakeGitHub(calls, { fail: true });
+    const request = new Request('https://forms.example/api/github-submit', {
+      method: 'POST',
+      headers: { Origin: 'https://forms.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify(PAYLOAD),
+    });
+    const response = await onRequestPost({ request, env: { ...ENV, DEBUG: 'TRUE' } });
+    assert.equal(response.status, 502);
+    const body = await response.json();
+    assert.match(body.error, /secret detail/);
+  });
 });

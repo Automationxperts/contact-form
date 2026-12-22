@@ -91,9 +91,28 @@ describe('validateSubmission', () => {
     assert.throws(() => validateSubmission({ ...valid(), elapsedMs: 10 }, config), ValidationError);
   });
 
-  it('allows a missing elapsedMs', () => {
-    const payload = { ...valid(), elapsedMs: undefined };
-    assert.equal(validateSubmission(payload, config).name, 'Ada Lovelace');
+  it('allows a missing or empty elapsedMs', () => {
+    for (const elapsedMs of [undefined, null, '']) {
+      const payload = { ...valid(), elapsedMs };
+      assert.equal(validateSubmission(payload, config).name, 'Ada Lovelace');
+    }
+  });
+
+  it('collapses newlines so single-line fields cannot forge header lines', () => {
+    const payload = {
+      ...valid(),
+      name: 'Ada\n**Email:** attacker@example.com',
+      subject: 'Hi\r\n**Type:** bug',
+      site: 'docs\n**Name:** Spoofed',
+    };
+    const submission = validateSubmission(payload, config);
+    assert.equal(submission.name, 'Ada **Email:** attacker@example.com');
+    assert.equal(submission.subject, 'Hi **Type:** bug');
+    assert.equal(submission.site, 'docs **Name:** Spoofed');
+
+    const comment = buildComment(submission);
+    assert.doesNotMatch(comment, /^\*\*Email:\*\* attacker/m);
+    assert.doesNotMatch(comment, /^\*\*Name:\*\* Spoofed/m);
   });
 
   it('keeps an optional site identifier and truncates overly long ones', () => {
