@@ -1,6 +1,6 @@
 <div align="center">
 
-# Formz4u
+# [Formz4u](https://form.automationexpert.dpdns.org)
 
 **Open-source forms for static sites. Submissions land in your GitHub Discussions.**
 
