@@ -82,8 +82,11 @@ The backend accepts either form.
 
 ## 4. Collect the Discussion node IDs
 
-Each thread has a GraphQL node ID starting with `D_kwDO`. Query them once with
-the [GitHub GraphQL Explorer](https://docs.github.com/en/graphql/overview/explorer):
+Each **Discussion thread** has a GraphQL node ID starting with `D_` (usually
+`D_kwDO...`). Discussion **category** IDs start with `DIC_` and cannot be used
+with `addDiscussionComment` — make sure you collect the IDs from the
+`discussions` connection below, not from `discussionCategories`. Query them once
+with the [GitHub GraphQL Explorer](https://docs.github.com/en/graphql/overview/explorer):
 
 ```graphql
 {
@@ -207,6 +210,8 @@ function uses the GitHub App credentials.
 | `Origin not allowed.` | The requesting origin is not in `ALLOWED_ORIGINS`, or no allow-list is set and the request is cross-origin | Add the origin, including the scheme and without a trailing slash; unset `ALLOWED_ORIGINS` only allows same-origin requests |
 | `Invalid JSON body.` | The request body was not valid JSON | Send JSON from the form/widget or check a custom integration |
 | `Unable to deliver your message right now.` | GitHub rejected the call | Usually a bad private key, wrong installation ID, or the App lacks `Discussions: Read & write`. Set `DEBUG=true` locally to see the upstream message |
+| `Could not resolve to Discussion node with the global id of 'DIC_...'` | `DISCUSSION_IDS` contains a Discussion **category** ID (`DIC_...`) instead of a Discussion thread ID (`D_...`) | Query `repository.discussions` as shown in [section 4](#4-collect-the-discussion-node-ids) and use the `D_...` IDs |
+| A configured Discussion thread was deleted | GitHub cannot resolve the old node ID | Recreate the thread and update its ID in `DISCUSSION_IDS` or `DISCUSSION_ID_<TYPE>` |
 | `error: Could not resolve "node:crypto"` on Cloudflare | `nodejs_compat` is not enabled | Add the `nodejs_compat` compatibility flag in the Pages dashboard **and** keep it in `wrangler.toml` |
 | Submissions silently rejected with 422 | The honeypot or timing check fired | Ensure the hidden `company` input is empty and the form is not auto-filled instantly |
 | CSV export workflow does nothing | The comment was not authored by the App bot, or the manual run had no `discussion_number` input | The workflow intentionally ignores human-written comments; re-run manually with a Discussion number to backfill |

@@ -41,6 +41,9 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Discussion **category** IDs (`DIC_...`) are rejected during config loading with
+  an actionable server log instead of being sent to GitHub and failing with
+  `Could not resolve to Discussion node`.
 - Environment values with surrounding quotes, trailing whitespace or a UTF-8
   BOM are normalised before validation, so pasted secrets, origins and
   `DISCUSSION_IDS` JSON no longer fail with `The contact form is not configured

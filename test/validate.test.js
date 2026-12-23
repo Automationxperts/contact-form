@@ -67,6 +67,13 @@ describe('loadConfig', () => {
     assert.throws(() => loadConfig({ ...BASE_ENV, DISCUSSION_IDS: '{}' }), ConfigError);
   });
 
+  it('rejects discussion category IDs with an actionable error', () => {
+    assert.throws(
+      () => loadConfig({ ...BASE_ENV, DISCUSSION_IDS: '{"general":"DIC_kwDOcategory"}' }),
+      /category ID.*starting with D_/,
+    );
+  });
+
   it('parses ALLOWED_ORIGINS and strips trailing slashes', () => {
     const c = loadConfig({ ...BASE_ENV, ALLOWED_ORIGINS: 'https://a.dev/, https://b.dev' });
     assert.deepEqual(c.allowedOrigins, ['https://a.dev', 'https://b.dev']);
