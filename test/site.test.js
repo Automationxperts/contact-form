@@ -24,6 +24,14 @@ describe('Formz4u branding and embed page', () => {
     assert.match(read('lib/config.js'), /formz4u-contact-form/);
   });
 
+  it('keeps file attachments disabled by default', () => {
+    assert.equal(loadPublicConfig('localhost').attachments.enabled, false);
+    const html = read('public/index.html');
+    assert.match(html, /class="field hidden" id="attachment-field"/);
+    assert.doesNotMatch(html, /<h3>File Attachments<\/h3>/);
+    assert.doesNotMatch(html, /attachments="true"/);
+  });
+
   it('keeps the endpoint same-origin except on the public Vercel host', () => {
     assert.equal(loadPublicConfig('localhost').endpoint, '/api/github-submit');
     assert.equal(loadPublicConfig('contact-form-5he.pages.dev').endpoint, '/api/github-submit');

@@ -86,11 +86,14 @@ Everything crossing into the system from the browser is untrusted:
 2. **Shape** — `lib/validate.js` enforces types, lengths and formats, and strips
    control characters. An optional `site` label (or the origin host as fallback)
    is recorded alongside the submission for multi-site deployments.
-3. **Attachments** — `lib/validate.js` and `lib/attachments.js` allow only
-   image/video MIME types with matching extensions, sanitise file names, cap
-   files at 3 and 3 MB total, and accept only `https://github.com/user-attachments/assets/...`
-   URLs back from GitHub before linking them in Markdown. `GH_UPLOAD_TOKEN` is
-   server-side only and is never returned to the browser.
+3. **Attachments (disabled by default)** — `lib/validate.js` and
+   `lib/attachments.js` allow only image/video MIME types with matching
+   extensions, sanitise file names, cap files at 3 and 3 MB total, and accept
+   only `https://github.com/user-attachments/assets/...` URLs back from GitHub
+   before linking them in Markdown. Because GitHub rejects App installation
+   tokens on the upload endpoint, enabling this optional feature requires a
+   separate user PAT (`GH_UPLOAD_TOKEN`) that is server-side only and never
+   returned to the browser.
 4. **Rendering** — `buildComment()` neutralises `@mentions` and `#123`
    references, then wraps the message in a code fence sized to be longer than
    any backtick run inside it, so user text cannot forge the `**Name:**` header

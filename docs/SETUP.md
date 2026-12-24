@@ -147,7 +147,7 @@ window.FORMZ4U_CONFIG = {
   showSubjectField: true,
   locale: 'en', // en, es, fr, de, hi, or 'auto'
   attachments: {
-    enabled: true, // requires GH_REPO_ID + GH_UPLOAD_TOKEN on the backend
+    enabled: false, // requires a user PAT (GH_UPLOAD_TOKEN) + GH_REPO_ID
     maxFiles: 3,
     maxSizeMb: 3,
     maxTotalMb: 3,
@@ -166,10 +166,11 @@ window.FORMZ4U_CONFIG = {
 };
 ```
 
-Set `attachments.enabled` to `false` if you do not configure the attachment
-upload token, and set `locale` to `'auto'` to follow the visitor's browser
-language. Optional category `labels` drive the translated category names on
-the contact form.
+File attachments ship disabled (`attachments.enabled: false`) because GitHub's
+upload endpoint requires a separate user PAT that you must rotate and protect.
+Leave it off unless you configure the upload token described below. Set `locale`
+to `'auto'` to follow the visitor's browser language. Optional category `labels`
+drive the translated category names on the contact form.
 
 To add a project to the **Projects** page later, append an entry to
 `showcase.sites`. The `contactEmail` powers the "If you wish to have your site
@@ -234,8 +235,12 @@ flow.
 
 ### File attachments
 
-The full site shows a file picker by default; the drop-in widget opts in with
-`attachments="true"`. The backend requires two extra server-side variables:
+File attachments are **disabled by default**. GitHub's `user-attachments`
+endpoint rejects GitHub App installation tokens, so enabling uploads means
+creating, storing, rotating and protecting a separate user PAT. Turn the picker
+on only if you accept that responsibility: set `attachments.enabled: true` in
+`public/config.js` (or `attachments="true"` on the drop-in widget) and configure
+two extra server-side variables:
 
 1. **`GH_REPO_ID`** — the numeric ID of the backend repository. Find it with
    `gh api repos/OWNER/REPO --jq .id`, or from the repository page metadata. A
@@ -250,11 +255,12 @@ The full site shows a file picker by default; the drop-in widget opts in with
 
 Supported attachments are PNG, JPEG, GIF, WebP, MP4, MOV and WebM — up to 3
 files and 3 MB total, sent as base64 JSON to stay below serverless request body
-limits. SVG and arbitrary documents are rejected. If you do not configure
-uploads, set `attachments.enabled: false` in `public/config.js` (and omit the
-widget attribute). Keep the backend repository private if attachments contain
-personal data. To raise the limits, update both `lib/attachments.js` and
-`public/config.js` (and remember Vercel's 4.5 MB request body limit).
+limits. SVG and arbitrary documents are rejected. Keep the picker off
+(`attachments.enabled: false`, and omit the widget attribute) unless both
+variables are configured; text-only submissions never need them. Keep the
+backend repository private if attachments contain personal data. To raise the
+limits, update both `lib/attachments.js` and `public/config.js` (and remember
+Vercel's 4.5 MB request body limit).
 
 ### Email auto-reply
 

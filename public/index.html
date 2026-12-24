@@ -222,10 +222,10 @@
                     <details class="faq-item">
                         <summary>Can I rebrand it or change the form fields?</summary>
                         <p>
-                            Everything public — brand name, categories, language, attachments, endpoint, showcase
-                            entries, optional subject field and Turnstile key — is configured in
+                            Everything public — brand name, categories, language, endpoint, showcase entries,
+                            optional subject field and Turnstile key — is configured in
                             <code>public/config.js</code>. The widget accepts attributes for categories, locale,
-                            attachments, site label, heading, intro and subject too.
+                            site label, heading, intro and subject too.
                         </p>
                     </details>
                     <details class="faq-item">
@@ -282,11 +282,6 @@
                     <i data-lucide="code" aria-hidden="true"></i>
                     <h3>Drop-in Widget</h3>
                     <p>Add one script tag and a <code>&lt;formz4u-form&gt;</code> element to any static page — no rebuild or framework needed.</p>
-                </div>
-                <div class="card">
-                    <i data-lucide="paperclip" aria-hidden="true"></i>
-                    <h3>File Attachments</h3>
-                    <p>Optional image and short video uploads are validated and stored in GitHub's asset store.</p>
                 </div>
                 <div class="card">
                     <i data-lucide="mail-check" aria-hidden="true"></i>
@@ -392,8 +387,8 @@
                         </li>
                         <li>
                             <strong>Customise if you want</strong>
-                            <p>Add <code>subject="true"</code>, <code>attachments="true"</code>, change categories,
-                                set <code>locale="auto"</code>, configure <code>turnstile-key</code> for Cloudflare
+                            <p>Add <code>subject="true"</code>, change categories, set
+                                <code>locale="auto"</code>, configure <code>turnstile-key</code> for Cloudflare
                                 Turnstile, or theme it with CSS variables. The full attribute list is in the embed
                                 guide.</p>
                         </li>
@@ -468,7 +463,7 @@
                                 required></textarea>
                         </div>
 
-                        <div class="field" id="attachment-field">
+                        <div class="field hidden" id="attachment-field">
                             <label for="user_attachments" data-i18n="attachments">Attachments</label>
                             <input type="file" id="user_attachments" name="attachments" multiple
                                 accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/quicktime,video/webm">

@@ -45,7 +45,7 @@ trail and webhooks. You pay nothing.
 - **In-site embed page** — auto-detects the deployed site URL and shows a copy-ready snippet with working copy buttons
 - **No visitor sign-in** — the browser posts to your function; the function authenticates with a GitHub App installation token
 - **Write-only by design** — no code path can read, list or query submissions; the API never returns a thread URL
-- **File attachments (optional)** — images and short videos are uploaded to GitHub's asset store and linked in the Discussion comment
+- **File attachments (optional, off by default)** — images and short videos can be uploaded to GitHub's asset store when you supply a separate user PAT; see [File attachments](#file-attachments)
 - **Email auto-reply (optional)** — send a configurable acknowledgement to the submitter through [Resend](https://resend.com) after delivery succeeds
 - **Slack / Discord notifications (optional)** — the included Actions workflow forwards new bot-authored submissions to webhooks
 - **Multi-language form labels** — built-in English, Spanish, French, German and Hindi labels with a picker and `auto` browser detection
@@ -159,9 +159,10 @@ window.FORMZ4U_CONFIG = {
   showSubjectField: true,
   // en, es, fr, de, hi, or 'auto' to follow the visitor's browser language.
   locale: 'en',
-  // Optional file picker. The backend also needs GH_REPO_ID + GH_UPLOAD_TOKEN.
+  // Optional file picker. Off by default: enabling requires a user PAT
+  // (GH_UPLOAD_TOKEN) plus GH_REPO_ID on the backend.
   attachments: {
-    enabled: true,
+    enabled: false,
     maxFiles: 3,
     maxSizeMb: 3,
     maxTotalMb: 3,
@@ -196,8 +197,8 @@ Credentials live in environment variables — see [`.env.example`](.env.example)
 | `DISCUSSION_IDS` | Yes | JSON map of category → discussion node ID |
 | `ALLOWED_ORIGINS` | Recommended | Comma-separated origins allowed to POST; unset means same-origin only |
 | `TURNSTILE_SECRET_KEY` | No | Enables captcha verification |
-| `GH_REPO_ID` | For attachments | Numeric ID of the backend repository (a repository node ID like `R_...` is also accepted and resolved on upload) |
-| `GH_UPLOAD_TOKEN` | For attachments | User token with push access to the backend repository (the asset endpoint rejects App installation tokens) |
+| `GH_REPO_ID` | For optional attachments | Numeric ID of the backend repository (a repository node ID like `R_...` is also accepted and resolved on upload) |
+| `GH_UPLOAD_TOKEN` | For optional attachments | User PAT with push access to the backend repository (the asset endpoint rejects App installation tokens; you must rotate and protect this token) |
 | `RESEND_API_KEY` | For auto-reply | Resend API key; store as a secret |
 | `AUTO_REPLY_FROM` | For auto-reply | Verified sender, e.g. `Formz4u <formz4u@your-domain.example>` |
 | `AUTO_REPLY_SUBJECT` | No | Auto-reply subject template; supports `{{name}}`, `{{subject}}`, etc. |
@@ -243,7 +244,7 @@ variables. See [docs/SETUP.md](docs/SETUP.md#optional-features).
 | `company` | — | Honeypot. Must be empty |
 | `elapsedMs` | No | Time on form. Under 2000 ms is rejected |
 | `turnstileToken` | If enabled | Cloudflare Turnstile response token |
-| `attachments` | No | Up to 3 PNG/JPEG/GIF/WebP/MP4/MOV/WebM files, 3 MB total. Requires `GH_UPLOAD_TOKEN` and `GH_REPO_ID`; SVG and documents are rejected |
+| `attachments` | No | Up to 3 PNG/JPEG/GIF/WebP/MP4/MOV/WebM files, 3 MB total. Disabled by default; enabling requires a user PAT (`GH_UPLOAD_TOKEN`) and `GH_REPO_ID`. SVG and documents are rejected |
 
 Responses: `200 {"success": true}` · `400` invalid input or malformed JSON · `403` origin or captcha rejected · `405` wrong method · `422` spam heuristics · `500`
 misconfigured · `502` GitHub unavailable.
@@ -252,15 +253,18 @@ misconfigured · `502` GitHub unavailable.
 
 ### File attachments
 
-Set `GH_REPO_ID` to the backend repository's numeric ID and `GH_UPLOAD_TOKEN` to
-a server-side user token with push access to that repository. GitHub's
-`uploads.github.com/user-attachments/assets` endpoint currently rejects GitHub
-App installation tokens and accepts images/video only, so the upload token is
-kept separate from the App credentials. It is only sent to GitHub, never returned
-to the browser or logged. Attachments are validated for MIME type, extension,
-count and size, and upload failures fail the submission rather than silently
-dropping files. Disable the picker with `attachments.enabled: false` in
-`public/config.js` if you do not configure uploads.
+File attachments are **disabled by default** (`attachments.enabled: false` in
+`public/config.js`; the widget additionally requires `attachments="true"`)
+because GitHub's `uploads.github.com/user-attachments/assets` endpoint rejects
+GitHub App installation tokens and requires a separate user PAT with push access.
+Using that token means creating, rotating and protecting it yourself, so leave
+the picker disabled unless you need uploads and accept that responsibility.
+
+To enable them, set `GH_REPO_ID` to the backend repository's numeric ID and
+`GH_UPLOAD_TOKEN` to a server-side user PAT with push access to that repository.
+The token is only sent to GitHub, never returned to the browser or logged.
+Attachments are validated for MIME type, extension, count and size, and upload
+failures fail the submission rather than silently dropping files.
 
 ### Email auto-reply
 

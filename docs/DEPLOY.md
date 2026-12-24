@@ -157,8 +157,9 @@ language via `locale` in `public/config.js` (or `locale="auto"` on the widget).
 5. **Serve `embed.js` from the same deployment** (or copy it into your site) so
    other projects can use the widget without adding server secrets.
 6. **Guard optional integrations.** Store `GH_UPLOAD_TOKEN`, `RESEND_API_KEY` and
-   webhook URLs as encrypted secrets, and disable `attachments` in
-   `public/config.js` if you have not configured an upload token.
+   webhook URLs as encrypted secrets. Attachments are disabled in
+   `public/config.js` by default; enable them only if you configure a user PAT
+   (`GH_UPLOAD_TOKEN`) and are prepared to rotate and protect it.
 7. **Watch request size limits.** Attachments are base64 in the JSON body; the
    default 3 MB total keeps requests below Vercel's 4.5 MB limit and Cloudflare's
    body cap. Raise the limits only after checking your host's limit.

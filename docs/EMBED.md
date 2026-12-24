@@ -72,7 +72,7 @@ you can tell which project it came from.
 | `intro` | No | Short line shown under the heading |
 | `subject` | No | `"true"` shows the optional subject field |
 | `locale` | No | `en`, `es`, `fr`, `de`, `hi`, or `auto` to follow the visitor's browser language. Defaults to the host page `lang` or browser language |
-| `attachments` | No | `"true"` shows the optional file picker. Requires `GH_REPO_ID` + `GH_UPLOAD_TOKEN` on the backend |
+| `attachments` | No | `"true"` shows the optional file picker. Off by default; requires a user PAT (`GH_UPLOAD_TOKEN`) + `GH_REPO_ID` on the backend |
 | `turnstile-key` | No | Cloudflare Turnstile site key; requires `TURNSTILE_SECRET_KEY` on the backend |
 
 Attachments accept PNG, JPEG, GIF, WebP, MP4, MOV and WebM up to 3 files and 3 MB
@@ -148,8 +148,9 @@ note on the Showcase page, the footer contact link and the Embed page help link.
 - Keep `ALLOWED_ORIGINS` tight; never ship `*` in production.
 - Enable Turnstile if the endpoint is public and you expect abuse.
 - Make the backend Discussions repository private if submissions contain personal data.
-- Set `attachments: { enabled: false }` on the site (and omit `attachments="true"`)
-  unless `GH_REPO_ID` and `GH_UPLOAD_TOKEN` are configured on the backend.
+- Keep `attachments.enabled: false` on the site (and omit `attachments="true"`)
+  unless you configure a user PAT (`GH_UPLOAD_TOKEN`) and `GH_REPO_ID` on the
+  backend and are prepared to rotate and protect that token.
 - Never expose the Resend API key or webhook URLs in frontend files; keep them in
   server environment variables or GitHub Actions secrets.
 

@@ -93,12 +93,15 @@ window.FORMZ4U_CONFIG = {
   // code for a fixed default. Visitors can still use the language picker.
   locale: 'en',
 
-  // Optional file attachments uploaded to GitHub's asset store.
-  // The backend needs GH_REPO_ID and GH_UPLOAD_TOKEN, and GitHub's asset
-  // endpoint currently accepts images and video only. Files are sent as
-  // base64 JSON, so the 3 MB total keeps requests below Vercel's body limit.
+  // Optional file attachments uploaded to GitHub's asset store. Disabled by
+  // default because GitHub's upload endpoint rejects GitHub App installation
+  // tokens and requires a separate user PAT (GH_UPLOAD_TOKEN) with push access
+  // that you must create, store, rotate and protect yourself. Enable only if
+  // you accept that responsibility and also set GH_REPO_ID on the backend.
+  // Files are sent as base64 JSON, so the 3 MB total keeps requests below
+  // Vercel's body limit.
   attachments: {
-    enabled: true,
+    enabled: false,
     maxFiles: 3,
     maxSizeMb: 3,
     maxTotalMb: 3,

@@ -4,6 +4,26 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.3.3] - 2026-12-24
+
+### Changed
+
+- File attachments are now disabled by default in `public/config.js` and no
+  longer advertised on the public site. GitHub's asset upload endpoint rejects
+  GitHub App installation tokens and requires a separate user PAT
+  (`GH_UPLOAD_TOKEN`) with push access, which would have to be created, rotated
+  and protected separately. Text-only submissions are unaffected, and the
+  optional backend support remains available for self-hosters who explicitly
+  enable it and configure the token themselves.
+- The full site's attachment field starts hidden and is only shown when
+  `attachments.enabled` is true; the drop-in widget keeps its existing opt-in
+  `attachments="true"` attribute.
+
+### Documentation
+
+- Updated README, setup, deploy, embed, architecture and `.env.example` docs to
+  mark file attachments as disabled by default and explain the PAT requirement.
+
 ## [1.3.2] - 2026-12-24
 
 ### Fixed
