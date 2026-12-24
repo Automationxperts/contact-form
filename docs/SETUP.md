@@ -9,6 +9,7 @@ This walks you from zero to a working contact form. Budget about 15 minutes.
 - [5. Configure the frontend](#5-configure-the-frontend)
 - [6. Deploy](#6-deploy)
 - [7. Verify](#7-verify)
+- [Optional features](#optional-features)
 - [Troubleshooting](#troubleshooting)
 
 ---
@@ -49,7 +50,8 @@ scoped to a single repository and can be revoked independently.
 3. **Homepage URL:** your site.
 4. **Webhook:** untick *Active*. This app never receives webhooks.
 5. **Repository permissions:** set **Discussions** to **Read & write**. Leave
-   every other permission at *No access*.
+   every other permission at *No access*. (File attachments use a separate
+   server-side upload token; see [Optional features](#optional-features).)
 6. **Where can this app be installed:** *Only on this account*.
 7. Click **Create GitHub App**.
 
@@ -135,10 +137,22 @@ window.FORMZ4U_CONFIG = {
   endpoint: '/api/github-submit',
   site: '', // optional label when one backend serves several sites
   categories: [
-    { value: 'general', label: 'General Inquiry' },
+    {
+      value: 'general',
+      label: 'General Inquiry',
+      labels: { es: 'Consulta general', fr: 'Demande générale' },
+    },
     { value: 'bug', label: 'Report a Problem' },
   ],
   showSubjectField: true,
+  locale: 'en', // en, es, fr, de, hi, or 'auto'
+  attachments: {
+    enabled: true, // requires GH_REPO_ID + GH_UPLOAD_TOKEN on the backend
+    maxFiles: 3,
+    maxSizeMb: 3,
+    maxTotalMb: 3,
+    accept: 'image/png,image/jpeg,image/gif,image/webp,video/mp4,video/quicktime,video/webm',
+  },
   showcase: {
     title: 'Projects using Formz4u',
     description: 'Real static sites collecting messages with GitHub Discussions.',
@@ -151,6 +165,11 @@ window.FORMZ4U_CONFIG = {
   turnstileSiteKey: '',
 };
 ```
+
+Set `attachments.enabled` to `false` if you do not configure the attachment
+upload token, and set `locale` to `'auto'` to follow the visitor's browser
+language. Optional category `labels` drive the translated category names on
+the contact form.
 
 To add a project to the **Projects** page later, append an entry to
 `showcase.sites`. The `contactEmail` powers the "If you wish to have your site
@@ -175,6 +194,12 @@ these environment variables:
 | `DISCUSSION_ID_<TYPE>` | Yes* | Alternative: one variable per category |
 | `ALLOWED_ORIGINS` | Recommended | Comma-separated origins allowed to POST |
 | `TURNSTILE_SECRET_KEY` | No | Enables Cloudflare Turnstile verification |
+| `GH_REPO_ID` | For attachments | Numeric backend repository ID |
+| `GH_UPLOAD_TOKEN` | For attachments | User token with push access to the backend repo; only used for asset uploads |
+| `RESEND_API_KEY` | For auto-reply | Resend API key — store as a **secret** |
+| `AUTO_REPLY_FROM` | For auto-reply | Verified sender address/name |
+| `AUTO_REPLY_SUBJECT` | No | Subject template for the auto-reply |
+| `AUTO_REPLY_TEMPLATE` | No | Plain-text body template; literal `\n` becomes a newline |
 | `USER_AGENT` | No | User-Agent sent to the GitHub API |
 | `DEBUG` | No | `true` returns upstream error details. Local use only |
 
@@ -197,7 +222,77 @@ The comment includes `Name`, `Email`, `Site` (when known), `Type`, optional
 
 Visitors never sign in to GitHub. If you see the form submitting without any
 GitHub login prompt, the flow is working as intended: only the serverless
-function uses the GitHub App credentials.
+function uses the GitHub App credentials. When attachments are enabled, the
+comment also includes escaped links under `**Attachments:**`.
+
+---
+
+## Optional features
+
+These features are off until configured and do not change the core submission
+flow.
+
+### File attachments
+
+The full site shows a file picker by default; the drop-in widget opts in with
+`attachments="true"`. The backend requires two extra server-side variables:
+
+1. **`GH_REPO_ID`** — the numeric ID of the backend repository. Find it with
+   `gh api repos/OWNER/REPO --jq .id`, or from the repository page metadata.
+2. **`GH_UPLOAD_TOKEN`** — a user token (classic PAT with `repo` scope, or a
+   fine-grained PAT with **Contents: Read and write** on the backend repository)
+   that has push access. GitHub's `user-attachments` endpoint rejects GitHub App
+   installation tokens, so this separate token is used only for uploads; the
+   GitHub App token still posts the Discussion comment.
+
+Supported attachments are PNG, JPEG, GIF, WebP, MP4, MOV and WebM — up to 3
+files and 3 MB total, sent as base64 JSON to stay below serverless request body
+limits. SVG and arbitrary documents are rejected. If you do not configure
+uploads, set `attachments.enabled: false` in `public/config.js` (and omit the
+widget attribute). Keep the backend repository private if attachments contain
+personal data. To raise the limits, update both `lib/attachments.js` and
+`public/config.js` (and remember Vercel's 4.5 MB request body limit).
+
+### Email auto-reply
+
+Create a [Resend](https://resend.com) API key and verify your sending domain.
+Set `RESEND_API_KEY` (as a secret) and `AUTO_REPLY_FROM` (for example
+`Formz4u <formz4u@your-domain.example>`). Optional templates:
+
+- `AUTO_REPLY_SUBJECT` — defaults to `We received your message`
+- `AUTO_REPLY_TEMPLATE` — plain text; supports `{{name}}`, `{{email}}`,
+  `{{type}}`, `{{subject}}`, `{{message}}` and `{{site}}`. Defaults to a short
+  acknowledgement that quotes the message.
+
+The reply is sent only after GitHub accepts the comment. If the provider fails,
+the failure is logged server-side and the submission still returns success.
+
+### Slack and Discord notifications
+
+Add webhook secrets to the repository (**Settings → Secrets and variables →
+Actions**):
+
+| Secret / variable | Purpose |
+| --- | --- |
+| `SLACK_WEBHOOK_URL` | Slack incoming webhook URL |
+| `DISCORD_WEBHOOK_URL` | Discord channel webhook URL |
+| `NOTIFY_INCLUDE_EMAIL` | Optional repository variable; `true` includes the full email (masked by default) |
+
+The workflow lives in `.github/workflows/notify.yml`, runs on
+`discussion_comment`, and ignores human-authored comments. It sends to whichever
+webhooks are configured and exits successfully when neither is set. Like the CSV
+export, GitHub only triggers `discussion_comment` workflows from the default
+branch.
+
+### Multi-language labels
+
+The site includes `en`, `es`, `fr`, `de` and `hi` form labels. Set `locale` in
+`public/config.js` to a language code or `'auto'`; visitors can also switch
+using the picker on the contact form. Add per-language category names with the
+optional `labels` object on each `categories` entry. The widget reads its
+`locale` attribute (including `locale="auto"`), host page `lang`, or browser
+language, and accepts `subject="true"` and `attachments="true"` as optional
+features.
 
 ---
 
@@ -217,3 +312,8 @@ function uses the GitHub App credentials.
 | CSV export workflow does nothing | The comment was not authored by the App bot, or the manual run had no `discussion_number` input | The workflow intentionally ignores human-written comments; re-run manually with a Discussion number to backfill |
 | CSV export workflow does not trigger | The workflow file is not on the default branch | GitHub only fires `discussion_comment` workflows from the default branch — merge it there first |
 | `data/submissions.csv` is committed with unmasked emails | `EXPORT_INCLUDE_EMAIL` is set to `true` | Unset the repository variable; never enable it in a public repository |
+| Attachment upload returns `404` | `GH_UPLOAD_TOKEN` lacks push access, is a GitHub App installation token, or `GH_REPO_ID` is wrong | Use a user token with push access to the backend repository and the correct numeric `GH_REPO_ID` |
+| Attachment rejected as unsupported | Only PNG/JPEG/GIF/WebP/MP4/MOV/WebM are accepted, up to 3 files and 3 MB total | Convert the file or disable attachments in `public/config.js` |
+| Auto-reply is not sent | `RESEND_API_KEY` or `AUTO_REPLY_FROM` is missing, or the sender domain is not verified | Check both variables and the server logs; a provider error does not fail the submission |
+| Slack/Discord workflow does not trigger | The workflow is not on the default branch, or the comment was written by a human | Merge the workflow to the default branch; only bot-authored comments notify |
+| Cloudflare one-click button does not deploy this repo | Cloudflare's `Deploy to Cloudflare` button only supports Workers apps | Use the Pages dashboard import link or `npm run deploy` after creating a Pages project |

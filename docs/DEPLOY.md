@@ -13,6 +13,16 @@ free tier that comfortably covers a contact form.
 Complete [SETUP.md](SETUP.md) first — you need the GitHub App credentials before
 any of this works.
 
+## One-click deploy buttons
+
+- [Deploy to Cloudflare Pages](https://dash.cloudflare.com/?to=/:account/pages/new/provider/github) — opens the Pages import flow; select your fork and set the output directory to `public`. Cloudflare's `Deploy to Cloudflare` button only supports Workers apps, so Pages uses this dashboard link.
+- [Deploy to Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Automationxperts/contact-form#GH_APP_ID=&GH_PRIVATE_KEY=&GH_INSTALLATION_ID=&DISCUSSION_IDS=) — clones the repo and prompts for the required variables.
+- [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https://github.com/Automationxperts/contact-form&env=GH_APP_ID,GH_PRIVATE_KEY,GH_INSTALLATION_ID,DISCUSSION_IDS) — clones the repo and prompts for the required variables.
+
+All platforms also need the Discussion node IDs from [SETUP.md](SETUP.md). Optional
+features (attachments, email auto-reply, Slack/Discord notifications) can be added
+after the first deploy.
+
 ---
 
 ## Cloudflare Pages
@@ -40,8 +50,16 @@ npx wrangler pages secret put GH_PRIVATE_KEY
 npx wrangler pages secret put GH_APP_ID
 npx wrangler pages secret put GH_INSTALLATION_ID
 npx wrangler pages secret put DISCUSSION_IDS
+# Optional features:
+npx wrangler pages secret put GH_UPLOAD_TOKEN
+npx wrangler pages secret put RESEND_API_KEY
 npm run deploy
 ```
+
+Add `GH_REPO_ID` and `AUTO_REPLY_FROM` as plain environment variables when using
+attachments or auto-reply. See [SETUP.md](SETUP.md#optional-features) for the full
+list and for configuring `SLACK_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL` as GitHub
+Actions secrets.
 
 ### Local development
 
@@ -120,7 +138,8 @@ You can point every project site at the same deployed backend:
    widget attributes.
 
 Both the Discussion comment and the exported CSV include a `Site` field so you
-can tell submissions apart.
+can tell submissions apart. Each site can also pick its own default form
+language via `locale` in `public/config.js` (or `locale="auto"` on the widget).
 
 ---
 
@@ -137,3 +156,9 @@ can tell submissions apart.
 4. **Keep the backend repository private** if submissions contain personal data.
 5. **Serve `embed.js` from the same deployment** (or copy it into your site) so
    other projects can use the widget without adding server secrets.
+6. **Guard optional integrations.** Store `GH_UPLOAD_TOKEN`, `RESEND_API_KEY` and
+   webhook URLs as encrypted secrets, and disable `attachments` in
+   `public/config.js` if you have not configured an upload token.
+7. **Watch request size limits.** Attachments are base64 in the JSON body; the
+   default 3 MB total keeps requests below Vercel's 4.5 MB limit and Cloudflare's
+   body cap. Raise the limits only after checking your host's limit.

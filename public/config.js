@@ -41,15 +41,70 @@ window.FORMZ4U_CONFIG = {
   /* Form categories                                                     */
   /* ------------------------------------------------------------------ */
   // Each `value` must match a key in the server's DISCUSSION_IDS map.
+  // Optional `labels` provide per-language category names on the full site.
   categories: [
-    { value: 'general', label: 'General Inquiry' },
-    { value: 'feature', label: 'Feature Request' },
-    { value: 'bug', label: 'Bug Report' },
-    { value: 'feedback', label: 'Feedback' },
+    {
+      value: 'general',
+      label: 'General Inquiry',
+      labels: {
+        es: 'Consulta general',
+        fr: 'Demande générale',
+        de: 'Allgemeine Anfrage',
+        hi: 'सामान्य पूछताछ',
+      },
+    },
+    {
+      value: 'feature',
+      label: 'Feature Request',
+      labels: {
+        es: 'Solicitud de función',
+        fr: 'Demande de fonctionnalité',
+        de: 'Funktionswunsch',
+        hi: 'सुविधा अनुरोध',
+      },
+    },
+    {
+      value: 'bug',
+      label: 'Bug Report',
+      labels: {
+        es: 'Informe de error',
+        fr: 'Rapport de bug',
+        de: 'Fehlerbericht',
+        hi: 'बग रिपोर्ट',
+      },
+    },
+    {
+      value: 'feedback',
+      label: 'Feedback',
+      labels: {
+        es: 'Comentarios',
+        fr: 'Commentaires',
+        de: 'Feedback',
+        hi: 'प्रतिक्रिया',
+      },
+    },
   ],
 
   // Set to true to show an optional single-line subject field.
   showSubjectField: false,
+
+  // Default language for the form labels. Supported: en, es, fr, de, hi.
+  // Set to 'auto' to follow the visitor's browser language, or leave a locale
+  // code for a fixed default. Visitors can still use the language picker.
+  locale: 'en',
+
+  // Optional file attachments uploaded to GitHub's asset store.
+  // The backend needs GH_REPO_ID and GH_UPLOAD_TOKEN, and GitHub's asset
+  // endpoint currently accepts images and video only. Files are sent as
+  // base64 JSON, so the 3 MB total keeps requests below Vercel's body limit.
+  attachments: {
+    enabled: true,
+    maxFiles: 3,
+    maxSizeMb: 3,
+    maxTotalMb: 3,
+    accept:
+      'image/png,image/jpeg,image/gif,image/webp,video/mp4,video/quicktime,video/webm',
+  },
 
   /* ------------------------------------------------------------------ */
   /* Projects / showcase                                                 */

@@ -9,6 +9,8 @@
  *     site="my-static-site"
  *     categories="general:General inquiry,bug:Report a bug"
  *     subject="false"
+ *     locale="auto"
+ *     attachments="false"
  *     turnstile-key=""
  *   ></formz4u-form>
  *
@@ -23,6 +25,161 @@
     ['bug', 'Bug Report'],
     ['feedback', 'Feedback'],
   ];
+
+  const MESSAGES = {
+    en: {
+      title: 'Send a message',
+      intro: 'We usually reply within one business day.',
+      name: 'Full name',
+      email: 'Email address',
+      inquiryType: 'Inquiry type',
+      selectType: 'Select inquiry type',
+      subject: 'Subject',
+      message: 'Message',
+      attachments: 'Attachments',
+      attachmentsHelp: 'Optional — up to {maxFiles} files, {maxSize} MB total.',
+      send: 'Send Message',
+      sending: 'Sending…',
+      sentTitle: 'Message sent',
+      sentBody: "Your message was delivered. You'll hear back soon.",
+      sendAnother: 'Send another message',
+      missingEndpoint: 'This form is missing its endpoint setting.',
+      genericError: 'Your message could not be sent. Please try again.',
+      maxFiles: 'You can attach up to {maxFiles} files.',
+      fileTooLarge: '"{name}" is larger than {maxSize} MB.',
+      totalTooLarge: 'Attachments are too large in total. Maximum is {maxSize} MB.',
+      unsupportedFile: '"{name}" is not a supported file type.',
+      fileReadError: 'Could not read "{name}".',
+    },
+    es: {
+      title: 'Envía un mensaje',
+      intro: 'Normalmente respondemos en un día hábil.',
+      name: 'Nombre completo',
+      email: 'Correo electrónico',
+      inquiryType: 'Tipo de consulta',
+      selectType: 'Selecciona el tipo de consulta',
+      subject: 'Asunto',
+      message: 'Mensaje',
+      attachments: 'Archivos adjuntos',
+      attachmentsHelp: 'Opcional: hasta {maxFiles} archivos, {maxSize} MB en total.',
+      send: 'Enviar mensaje',
+      sending: 'Enviando…',
+      sentTitle: 'Mensaje enviado',
+      sentBody: 'Tu mensaje se entregó. Te responderemos pronto.',
+      sendAnother: 'Enviar otro mensaje',
+      missingEndpoint: 'A este formulario le falta la configuración del endpoint.',
+      genericError: 'No se pudo enviar tu mensaje. Inténtalo de nuevo.',
+      maxFiles: 'Puedes adjuntar hasta {maxFiles} archivos.',
+      fileTooLarge: '"{name}" supera los {maxSize} MB.',
+      totalTooLarge: 'Los archivos adjuntos son demasiado grandes en total. Máximo: {maxSize} MB.',
+      unsupportedFile: '"{name}" no es un tipo de archivo compatible.',
+      fileReadError: 'No se pudo leer "{name}".',
+    },
+    fr: {
+      title: 'Envoyer un message',
+      intro: 'Nous répondons généralement sous un jour ouvré.',
+      name: 'Nom complet',
+      email: 'Adresse e-mail',
+      inquiryType: 'Type de demande',
+      selectType: 'Sélectionnez le type de demande',
+      subject: 'Objet',
+      message: 'Message',
+      attachments: 'Pièces jointes',
+      attachmentsHelp: 'Facultatif — jusqu’à {maxFiles} fichiers, {maxSize} Mo au total.',
+      send: 'Envoyer le message',
+      sending: 'Envoi…',
+      sentTitle: 'Message envoyé',
+      sentBody: 'Votre message a bien été envoyé. Vous aurez bientôt une réponse.',
+      sendAnother: 'Envoyer un autre message',
+      missingEndpoint: 'Il manque le paramètre endpoint de ce formulaire.',
+      genericError: 'Votre message n’a pas pu être envoyé. Veuillez réessayer.',
+      maxFiles: 'Vous pouvez joindre jusqu’à {maxFiles} fichiers.',
+      fileTooLarge: '« {name} » dépasse {maxSize} Mo.',
+      totalTooLarge: 'Les pièces jointes sont trop volumineuses au total. Maximum : {maxSize} Mo.',
+      unsupportedFile: '« {name} » n’est pas un type de fichier pris en charge.',
+      fileReadError: 'Impossible de lire « {name} ».',
+    },
+    de: {
+      title: 'Nachricht senden',
+      intro: 'Wir antworten normalerweise innerhalb eines Werktags.',
+      name: 'Vollständiger Name',
+      email: 'E-Mail-Adresse',
+      inquiryType: 'Anfragetyp',
+      selectType: 'Anfragetyp auswählen',
+      subject: 'Betreff',
+      message: 'Nachricht',
+      attachments: 'Anhänge',
+      attachmentsHelp: 'Optional — bis zu {maxFiles} Dateien, insgesamt {maxSize} MB.',
+      send: 'Nachricht senden',
+      sending: 'Wird gesendet…',
+      sentTitle: 'Nachricht gesendet',
+      sentBody: 'Ihre Nachricht wurde zugestellt. Sie erhalten bald eine Antwort.',
+      sendAnother: 'Weitere Nachricht senden',
+      missingEndpoint: 'Diesem Formular fehlt die Endpoint-Einstellung.',
+      genericError: 'Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.',
+      maxFiles: 'Sie können bis zu {maxFiles} Dateien anhängen.',
+      fileTooLarge: '„{name}“ ist größer als {maxSize} MB.',
+      totalTooLarge: 'Die Anhänge sind insgesamt zu groß. Maximum: {maxSize} MB.',
+      unsupportedFile: '„{name}“ ist kein unterstützter Dateityp.',
+      fileReadError: '„{name}“ konnte nicht gelesen werden.',
+    },
+    hi: {
+      title: 'संदेश भेजें',
+      intro: 'हम आमतौर पर एक कार्यदिवस में उत्तर देते हैं।',
+      name: 'पूरा नाम',
+      email: 'ईमेल पता',
+      inquiryType: 'पूछताछ का प्रकार',
+      selectType: 'पूछताछ का प्रकार चुनें',
+      subject: 'विषय',
+      message: 'संदेश',
+      attachments: 'अटैचमेंट',
+      attachmentsHelp: 'वैकल्पिक — अधिकतम {maxFiles} फ़ाइलें, कुल {maxSize} MB.',
+      send: 'संदेश भेजें',
+      sending: 'भेजा जा रहा है…',
+      sentTitle: 'संदेश भेजा गया',
+      sentBody: 'आपका संदेश पहुंचा दिया गया है। हम जल्द ही उत्तर देंगे।',
+      sendAnother: 'एक और संदेश भेजें',
+      missingEndpoint: 'इस फ़ॉर्म में endpoint सेटिंग नहीं है।',
+      genericError: 'आपका संदेश भेजा नहीं जा सका। कृपया फिर से प्रयास करें।',
+      maxFiles: 'आप अधिकतम {maxFiles} फ़ाइलें संलग्न कर सकते हैं।',
+      fileTooLarge: '"{name}" {maxSize} MB से बड़ी है।',
+      totalTooLarge: 'अटैचमेंट कुल मिलाकर बहुत बड़े हैं। अधिकतम {maxSize} MB है।',
+      unsupportedFile: '"{name}" समर्थित फ़ाइल प्रकार नहीं है।',
+      fileReadError: '"{name}" पढ़ी नहीं जा सकी।',
+    },
+  };
+
+  const ATTACHMENT_CONFIG = {
+    maxFiles: 3,
+    maxSizeMb: 3,
+    maxTotalMb: 3,
+    accept:
+      'image/png,image/jpeg,image/gif,image/webp,video/mp4,video/quicktime,video/webm',
+  };
+
+  const resolveLocale = (raw) => {
+    const code = String(raw || '').trim().toLowerCase().split(/[-_]/)[0];
+    return MESSAGES[code] ? code : 'en';
+  };
+
+  const translate = (locale, key, vars = {}) => {
+    const template = MESSAGES[resolveLocale(locale)][key] ?? MESSAGES.en[key] ?? key;
+    return String(template).replace(/\{(\w+)\}/g, (match, name) =>
+      Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match,
+    );
+  };
+
+  const readFileAsBase64 = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        const comma = result.indexOf(',');
+        resolve(comma === -1 ? result : result.slice(comma + 1));
+      };
+      reader.onerror = () => reject(new Error('Could not read file.'));
+      reader.readAsDataURL(file);
+    });
 
   const STYLES = `
     :host {
@@ -73,12 +230,24 @@
       font: inherit;
       font-size: 0.95rem;
     }
+    input[type="file"] { padding: 10px; }
+    input[type="file"]::file-selector-button {
+      margin-right: 10px;
+      padding: 7px 10px;
+      border: 1px solid var(--f4u-border);
+      border-radius: 8px;
+      background: var(--f4u-surface);
+      color: var(--f4u-text);
+      font: inherit;
+      cursor: pointer;
+    }
     textarea { min-height: 120px; resize: vertical; }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--f4u-accent);
       box-shadow: 0 0 0 4px color-mix(in srgb, var(--f4u-accent) 18%, transparent);
     }
+    .field-help { color: var(--f4u-muted); font-size: 0.8rem; }
     .honeypot {
       position: absolute;
       left: -9999px;
@@ -156,6 +325,7 @@
       this._startedAt = Date.now();
       this._turnstileToken = '';
       this._turnstileWidget = null;
+      this._locale = 'en';
     }
 
     connectedCallback() {
@@ -168,13 +338,42 @@
       return this.getAttribute('endpoint') || '';
     }
 
+    t(key, vars = {}) {
+      return translate(this._locale, key, vars);
+    }
+
+    attachmentVars() {
+      return {
+        maxFiles: ATTACHMENT_CONFIG.maxFiles,
+        maxSize: ATTACHMENT_CONFIG.maxSizeMb,
+        maxTotal: ATTACHMENT_CONFIG.maxTotalMb,
+      };
+    }
+
     render() {
-      const title = escapeHtml(this.getAttribute('title') || 'Send a message');
-      const intro = escapeHtml(
-        this.getAttribute('intro') || 'We usually reply within one business day.',
-      );
+      const configuredLocale =
+        this.getAttribute('locale') ||
+        document.documentElement.lang ||
+        navigator.language ||
+        window.FORMZ4U_CONFIG?.locale ||
+        'en';
+      const detectedLocale = configuredLocale === 'auto' ? navigator.language || 'en' : configuredLocale;
+      this._locale = resolveLocale(detectedLocale);
+      const t = (key, vars) => this.t(key, vars);
+      const attachmentVars = this.attachmentVars();
+      const title = escapeHtml(this.getAttribute('title') || t('title'));
+      const intro = escapeHtml(this.getAttribute('intro') || t('intro'));
       const showSubject = this.getAttribute('subject') === 'true';
+      const showAttachments = this.getAttribute('attachments') === 'true';
       const categories = parseCategories(this.getAttribute('categories'));
+      const attachmentsMarkup = showAttachments
+        ? `
+              <div class="field">
+                <label for="f4u-attachments">${escapeHtml(t('attachments'))}</label>
+                <input id="f4u-attachments" name="attachments" type="file" multiple accept="${ATTACHMENT_CONFIG.accept}">
+                <span class="field-help">${escapeHtml(t('attachmentsHelp', attachmentVars))}</span>
+              </div>`
+        : '';
 
       this.shadowRoot.innerHTML = `
         <style>${STYLES}</style>
@@ -186,44 +385,44 @@
             <form>
               <div class="row">
                 <div class="field">
-                  <label for="f4u-name">Full name</label>
+                  <label for="f4u-name">${escapeHtml(t('name'))}</label>
                   <input id="f4u-name" name="name" type="text" autocomplete="name" maxlength="100" required>
                 </div>
                 <div class="field">
-                  <label for="f4u-email">Email address</label>
+                  <label for="f4u-email">${escapeHtml(t('email'))}</label>
                   <input id="f4u-email" name="email" type="email" autocomplete="email" maxlength="254" required>
                 </div>
               </div>
               <div class="field">
-                <label for="f4u-type">Inquiry type</label>
+                <label for="f4u-type">${escapeHtml(t('inquiryType'))}</label>
                 <select id="f4u-type" name="type" required></select>
               </div>
               <div class="field${showSubject ? '' : ' hidden'}" data-subject>
-                <label for="f4u-subject">Subject</label>
+                <label for="f4u-subject">${escapeHtml(t('subject'))}</label>
                 <input id="f4u-subject" name="subject" type="text" maxlength="150">
               </div>
               <div class="field">
-                <label for="f4u-message">Message</label>
+                <label for="f4u-message">${escapeHtml(t('message'))}</label>
                 <textarea id="f4u-message" name="message" maxlength="5000" minlength="10" required></textarea>
-              </div>
+              </div>${attachmentsMarkup}
               <div class="honeypot">
                 <label for="f4u-company">Company (leave this field empty)</label>
                 <input id="f4u-company" name="company" type="text" tabindex="-1" autocomplete="off">
               </div>
               <div class="turnstile" data-turnstile></div>
-              <button type="submit">Send Message</button>
+              <button type="submit">${escapeHtml(t('send'))}</button>
             </form>
           </div>
           <div class="success hidden" role="status" aria-live="polite">
-            <h2>Message sent</h2>
-            <p>Your message was delivered. You'll hear back soon.</p>
-            <button type="button" class="secondary" data-reset>Send another message</button>
+            <h2>${escapeHtml(t('sentTitle'))}</h2>
+            <p>${escapeHtml(t('sentBody'))}</p>
+            <button type="button" class="secondary" data-reset>${escapeHtml(t('sendAnother'))}</button>
           </div>
         </section>
       `;
 
       const select = this.shadowRoot.querySelector('select');
-      const placeholder = new Option('Select inquiry type', '', true, true);
+      const placeholder = new Option(t('selectType'), '', true, true);
       placeholder.disabled = true;
       select.add(placeholder);
       for (const [value, label] of categories) select.add(new Option(label, value));
@@ -272,7 +471,48 @@
     setLoading(isLoading) {
       const button = this.shadowRoot.querySelector('button[type="submit"]');
       button.disabled = isLoading;
-      button.textContent = isLoading ? 'Sending…' : 'Send Message';
+      button.textContent = isLoading ? this.t('sending') : this.t('send');
+    }
+
+    async collectAttachments() {
+      if (this.getAttribute('attachments') !== 'true') return [];
+      const input = this.shadowRoot.querySelector('input[type="file"]');
+      const files = Array.from(input?.files || []);
+      if (!files.length) return [];
+      if (files.length > ATTACHMENT_CONFIG.maxFiles) {
+        throw new Error(this.t('maxFiles', this.attachmentVars()));
+      }
+
+      const allowedTypes = new Set(ATTACHMENT_CONFIG.accept.split(','));
+      const maxFileBytes = ATTACHMENT_CONFIG.maxSizeMb * 1024 * 1024;
+      const maxTotalBytes = ATTACHMENT_CONFIG.maxTotalMb * 1024 * 1024;
+      let totalBytes = 0;
+      const attachments = [];
+
+      for (const file of files) {
+        if (file.size > maxFileBytes) {
+          throw new Error(
+            this.t('fileTooLarge', { name: file.name, maxSize: ATTACHMENT_CONFIG.maxSizeMb }),
+          );
+        }
+        if (!allowedTypes.has(String(file.type).toLowerCase())) {
+          throw new Error(this.t('unsupportedFile', { name: file.name }));
+        }
+        totalBytes += file.size;
+        if (totalBytes > maxTotalBytes) {
+          throw new Error(this.t('totalTooLarge', { maxSize: ATTACHMENT_CONFIG.maxTotalMb }));
+        }
+
+        let data;
+        try {
+          data = await readFileAsBase64(file);
+        } catch {
+          throw new Error(this.t('fileReadError', { name: file.name }));
+        }
+        attachments.push({ name: file.name, type: file.type, data });
+      }
+
+      return attachments;
     }
 
     async onSubmit(event) {
@@ -281,27 +521,28 @@
 
       if (!form.reportValidity()) return;
       if (!this.endpoint) {
-        this.showError('This form is missing its endpoint setting.');
+        this.showError(this.t('missingEndpoint'));
         return;
       }
 
       this.clearError();
       this.setLoading(true);
 
-      const data = new FormData(form);
-      const payload = {
-        name: data.get('name') || '',
-        email: data.get('email') || '',
-        type: data.get('type') || '',
-        subject: data.get('subject') || '',
-        message: data.get('message') || '',
-        site: this.getAttribute('site') || '',
-        company: data.get('company') || '',
-        elapsedMs: Date.now() - this._startedAt,
-        turnstileToken: this._turnstileToken,
-      };
-
       try {
+        const data = new FormData(form);
+        const payload = {
+          name: data.get('name') || '',
+          email: data.get('email') || '',
+          type: data.get('type') || '',
+          subject: data.get('subject') || '',
+          message: data.get('message') || '',
+          site: this.getAttribute('site') || '',
+          company: data.get('company') || '',
+          elapsedMs: Date.now() - this._startedAt,
+          turnstileToken: this._turnstileToken,
+          attachments: await this.collectAttachments(),
+        };
+
         const response = await fetch(this.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -309,7 +550,7 @@
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-          throw new Error(result.error || 'Your message could not be sent. Please try again.');
+          throw new Error(result.error || this.t('genericError'));
         }
 
         this.shadowRoot.querySelector('.contact').classList.add('hidden');
@@ -328,6 +569,8 @@
     reset() {
       const form = this.shadowRoot.querySelector('form');
       form.reset();
+      const attachments = this.shadowRoot.querySelector('input[type="file"]');
+      if (attachments) attachments.value = '';
       this.clearError();
       this._startedAt = Date.now();
       this._turnstileToken = '';

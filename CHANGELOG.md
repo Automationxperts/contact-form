@@ -4,6 +4,54 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-24
+
+### Added
+
+- Optional **file attachments** on the full site and opt-in drop-in widget
+  (`attachments="true"`). Accepts PNG, JPEG, GIF, WebP, MP4, MOV and WebM (up to
+  3 files, 3 MB total), validates MIME types, extensions, names and base64 data,
+  uploads through GitHub's `user-attachments` asset endpoint, and appends escaped
+  Markdown links under `**Attachments:**` in the Discussion comment. Requires
+  `GH_REPO_ID` and a server-side `GH_UPLOAD_TOKEN`, because GitHub's asset
+  endpoint rejects GitHub App installation tokens.
+- Optional **email auto-reply** through Resend's HTTPS API (no new runtime
+  dependency). Configure `RESEND_API_KEY`, `AUTO_REPLY_FROM`, optional
+  `AUTO_REPLY_SUBJECT` / `AUTO_REPLY_TEMPLATE` (or legacy `AUTO_REPLY_BODY`).
+  Templates support `{{name}}`, `{{email}}`, `{{type}}`, `{{subject}}`,
+  `{{message}}` and `{{site}}`; sender/subject headers strip CR/LF and failures
+  never fail an already-stored submission.
+- Optional **Slack / Discord notification workflow**
+  (`.github/workflows/notify.yml` + `scripts/notify.js`) triggered on bot-authored
+  `discussion_comment` events. Uses repository Actions secrets
+  `SLACK_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL`, masks emails by default and
+  neutralises Slack/Discord pings and mentions.
+- **One-click deploy buttons** on the site for Cloudflare Pages, Netlify and
+  Vercel, with Netlify/Vercel prompting for the required environment variables.
+  Cloudflare's link opens the Pages import flow because its deploy button only
+  supports Workers apps.
+- **Multi-language form labels** for English, Spanish, French, German and Hindi
+  on the full site (`public/i18n.js`) and inside the self-contained widget
+  (`public/embed.js`), with a language picker, `locale` config/attribute
+  (including `'auto'` browser detection) and optional translated category
+  `labels`.
+- Comprehensive tests for attachments, auto-reply, notification formatting and
+  delivery, translations, deploy links and documentation.
+
+### Changed
+
+- Attachment and auto-reply configuration is ignored when not set, preserving
+  compatibility with existing deployments and environment variables.
+- The widget only shows the attachment picker when `attachments="true"` is
+  present, keeping existing embeds unchanged.
+
+### Documentation
+
+- Updated README, setup, deploy, embed and architecture guides, `.env.example`
+  and `SECURITY.md` with the new features, optional variables, security notes and
+  troubleshooting entries. Replaced the stale `forms4u` hostname in the embed
+  guide.
+
 ## [1.2.0] - 2026-12-22
 
 ### Added

@@ -27,6 +27,7 @@
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230070f3'/><text x='50' y='70' font-family='Arial,sans-serif' font-size='60' font-weight='800' text-anchor='middle' fill='white'>F</text></svg>">
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="config.js"></script>
+    <script src="i18n.js"></script>
 </head>
 
 <body>
@@ -121,6 +122,33 @@
                 </ol>
             </section>
 
+            <section class="home-section" aria-labelledby="deploy-title">
+                <div class="section-header">
+                    <span class="eyebrow">One-click deploy</span>
+                    <h2 id="deploy-title" class="gradient">Launch on your favourite platform</h2>
+                    <p>Clone the repo and configure the GitHub App credentials on Cloudflare Pages, Netlify or
+                        Vercel in minutes. Netlify and Vercel prompt for the required variables; Cloudflare opens
+                        the Pages import flow (its deploy button currently supports Workers apps only).</p>
+                </div>
+                <div class="deploy-actions">
+                    <a class="btn-outline btn-link"
+                        href="https://dash.cloudflare.com/?to=/:account/pages/new/provider/github"
+                        target="_blank" rel="noopener noreferrer">
+                        <i data-lucide="cloud" aria-hidden="true"></i> Deploy to Cloudflare Pages
+                    </a>
+                    <a class="btn-outline btn-link"
+                        href="https://app.netlify.com/start/deploy?repository=https://github.com/Automationxperts/contact-form#GH_APP_ID=&amp;GH_PRIVATE_KEY=&amp;GH_INSTALLATION_ID=&amp;DISCUSSION_IDS="
+                        target="_blank" rel="noopener noreferrer">
+                        <i data-lucide="git-branch" aria-hidden="true"></i> Deploy to Netlify
+                    </a>
+                    <a class="btn-outline btn-link"
+                        href="https://vercel.com/new/clone?repository-url=https://github.com/Automationxperts/contact-form&amp;env=GH_APP_ID,GH_PRIVATE_KEY,GH_INSTALLATION_ID,DISCUSSION_IDS"
+                        target="_blank" rel="noopener noreferrer">
+                        <i data-lucide="triangle" aria-hidden="true"></i> Deploy to Vercel
+                    </a>
+                </div>
+            </section>
+
             <section class="home-section adapt-section" aria-labelledby="adapt-title">
                 <div class="adapt-card">
                     <div>
@@ -194,9 +222,10 @@
                     <details class="faq-item">
                         <summary>Can I rebrand it or change the form fields?</summary>
                         <p>
-                            Everything public — brand name, categories, endpoint, showcase entries, optional subject
-                            field and Turnstile key — is configured in <code>public/config.js</code>. The widget
-                            accepts attributes for categories, site label, heading, intro and subject too.
+                            Everything public — brand name, categories, language, attachments, endpoint, showcase
+                            entries, optional subject field and Turnstile key — is configured in
+                            <code>public/config.js</code>. The widget accepts attributes for categories, locale,
+                            attachments, site label, heading, intro and subject too.
                         </p>
                     </details>
                     <details class="faq-item">
@@ -253,6 +282,26 @@
                     <i data-lucide="code" aria-hidden="true"></i>
                     <h3>Drop-in Widget</h3>
                     <p>Add one script tag and a <code>&lt;formz4u-form&gt;</code> element to any static page — no rebuild or framework needed.</p>
+                </div>
+                <div class="card">
+                    <i data-lucide="paperclip" aria-hidden="true"></i>
+                    <h3>File Attachments</h3>
+                    <p>Optional image and short video uploads are validated and stored in GitHub's asset store.</p>
+                </div>
+                <div class="card">
+                    <i data-lucide="mail-check" aria-hidden="true"></i>
+                    <h3>Email Auto-reply</h3>
+                    <p>Send a configurable acknowledgement to the submitter after GitHub accepts the message.</p>
+                </div>
+                <div class="card">
+                    <i data-lucide="message-circle" aria-hidden="true"></i>
+                    <h3>Slack &amp; Discord Alerts</h3>
+                    <p>Forward new submissions to team channels with the included workflow and webhook secrets.</p>
+                </div>
+                <div class="card">
+                    <i data-lucide="languages" aria-hidden="true"></i>
+                    <h3>Multi-language Labels</h3>
+                    <p>Form labels and category names in English, Spanish, French, German and Hindi.</p>
                 </div>
                 <div class="card">
                     <i data-lucide="heart-handshake" aria-hidden="true"></i>
@@ -343,9 +392,10 @@
                         </li>
                         <li>
                             <strong>Customise if you want</strong>
-                            <p>Add <code>subject="true"</code>, change categories, set <code>turnstile-key</code> for
-                                Cloudflare Turnstile, or theme it with CSS variables. The full attribute list is in
-                                the embed guide.</p>
+                            <p>Add <code>subject="true"</code>, <code>attachments="true"</code>, change categories,
+                                set <code>locale="auto"</code>, configure <code>turnstile-key</code> for Cloudflare
+                                Turnstile, or theme it with CSS variables. The full attribute list is in the embed
+                                guide.</p>
                         </li>
                     </ol>
                     <div class="embed-help">
@@ -375,8 +425,12 @@
         <section id="view-contact" class="view hidden">
             <div class="form-container">
                 <div id="contact-ui">
-                    <h2>Send a Message</h2>
-                    <p class="form-intro">
+                    <div class="form-language">
+                        <label for="contact-language" data-i18n="language">Language</label>
+                        <select id="contact-language"></select>
+                    </div>
+                    <h2 data-i18n="formHeading">Send a Message</h2>
+                    <p class="form-intro" data-i18n="formIntro">
                         Choose a category to route your message to the right thread. No GitHub account needed.
                     </p>
 
@@ -385,33 +439,40 @@
                     <form id="contact-form">
                         <div class="input-row">
                             <div class="field">
-                                <label for="user_name">Full name</label>
+                                <label for="user_name" data-i18n="name">Full name</label>
                                 <input type="text" id="user_name" name="name" autocomplete="name" maxlength="100"
                                     required>
                             </div>
                             <div class="field">
-                                <label for="user_email">Email address</label>
+                                <label for="user_email" data-i18n="email">Email address</label>
                                 <input type="email" id="user_email" name="email" autocomplete="email" maxlength="254"
                                     required>
                             </div>
                         </div>
 
                         <div class="field">
-                            <label for="inquiry_type">Inquiry type</label>
+                            <label for="inquiry_type" data-i18n="inquiryType">Inquiry type</label>
                             <select id="inquiry_type" name="type" required>
-                                <option value="" disabled selected>Select inquiry type</option>
+                                <option value="" disabled selected data-i18n="selectType">Select inquiry type</option>
                             </select>
                         </div>
 
                         <div class="field hidden" id="subject-field">
-                            <label for="user_subject">Subject</label>
+                            <label for="user_subject" data-i18n="subject">Subject</label>
                             <input type="text" id="user_subject" name="subject" maxlength="150">
                         </div>
 
                         <div class="field">
-                            <label for="user_message">Message</label>
+                            <label for="user_message" data-i18n="message">Message</label>
                             <textarea id="user_message" name="message" maxlength="5000" minlength="10"
                                 required></textarea>
+                        </div>
+
+                        <div class="field" id="attachment-field">
+                            <label for="user_attachments" data-i18n="attachments">Attachments</label>
+                            <input type="file" id="user_attachments" name="attachments" multiple
+                                accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/quicktime,video/webm">
+                            <p class="field-help" data-i18n="attachmentsHelp">Optional — up to 3 files, 3 MB total.</p>
                         </div>
 
                         <!-- Honeypot: visually hidden, irresistible to bots.
@@ -424,15 +485,15 @@
 
                         <div id="turnstile-widget" class="hidden"></div>
 
-                        <button type="submit" id="submit-btn">Send Message</button>
+                        <button type="submit" id="submit-btn" data-i18n="send">Send Message</button>
                     </form>
                 </div>
 
                 <div id="success-ui" class="hidden">
                     <i data-lucide="check-circle" aria-hidden="true"></i>
-                    <h2>Message sent</h2>
-                    <p>Your message was delivered to the site owner's GitHub Discussions. You'll hear back soon.</p>
-                    <button type="button" class="btn-secondary" data-navigate="home">Return home</button>
+                    <h2 data-i18n="sentTitle">Message sent</h2>
+                    <p data-i18n="sentBody">Your message was delivered to the site owner's GitHub Discussions. You'll hear back soon.</p>
+                    <button type="button" class="btn-secondary" data-navigate="home" data-i18n="sendAnother">Return home</button>
                 </div>
             </div>
         </section>

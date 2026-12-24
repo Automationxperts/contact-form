@@ -375,6 +375,25 @@ body {
     gap: 12px;
 }
 
+.deploy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 32px;
+}
+
+.deploy-actions .btn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.deploy-actions i {
+    width: 18px;
+    height: 18px;
+}
+
 .adapt-note {
     grid-column: 1 / -1;
     margin-top: 4px;
@@ -587,9 +606,44 @@ a.btn-shine, a.btn-outline { text-decoration: none; }
 
 .form-container h2 { margin-bottom: 10px; }
 
+.form-language {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.form-language select {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+}
+
 .form-intro {
     color: var(--text-muted);
     margin-bottom: 24px;
+}
+
+.field-help {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+input[type="file"] {
+    padding: 12px;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
 }
 
 .form-error {

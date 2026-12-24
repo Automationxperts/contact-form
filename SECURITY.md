@@ -21,6 +21,9 @@ Formz4u handles untrusted, publicly submitted input. The design assumptions are:
 | Origin allow-list + same-origin fallback | [lib/cors.js](lib/cors.js) | Third parties reusing your endpoint and burning your GitHub App rate limit |
 | Length caps + email validation | [lib/validate.js](lib/validate.js) | Oversized payloads, malformed data |
 | Control-character stripping | [lib/validate.js](lib/validate.js) | Terminal/log injection |
+| Attachment MIME/extension/size checks | [lib/validate.js](lib/validate.js), [lib/attachments.js](lib/attachments.js) | Executable uploads, oversized payloads |
+| Attachment URL validation | [lib/attachments.js](lib/attachments.js) | Markdown injection via unexpected URLs |
+| Single-pass auto-reply templates + header stripping | [lib/auto-reply.js](lib/auto-reply.js) | Header injection, recursive placeholder expansion |
 | Reference neutralisation | [lib/validate.js](lib/validate.js) | Submitters mass-notifying users via `@mentions` or cross-linking issues |
 | Dynamic code fences | [lib/validate.js](lib/validate.js) | User text forging the `**Name:**` header fields parsed downstream |
 | Honeypot + timing check | [lib/validate.js](lib/validate.js) | Naive spam bots |

@@ -1,0 +1,33 @@
+name: Notify Slack / Discord
+
+# Sends new bot-authored contact-form submissions to Slack and/or Discord.
+# Configure either or both repository secrets:
+#   SLACK_WEBHOOK_URL
+#   DISCORD_WEBHOOK_URL
+# Optionally set the repository variable NOTIFY_INCLUDE_EMAIL=true (avoid on
+# public channels; emails are masked by default).
+
+on:
+    discussion_comment:
+        types: [created]
+
+permissions:
+    contents: read
+
+jobs:
+    notify:
+        # Ignore comments that humans type directly into a Discussion thread.
+        if: github.event.comment.user.type == 'Bot'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v4
+
+            - name: Send webhook notifications
+              env:
+                  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+                  DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+                  NOTIFY_INCLUDE_EMAIL: ${{ vars.NOTIFY_INCLUDE_EMAIL }}
+              run: node scripts/notify.js

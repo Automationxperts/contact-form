@@ -40,16 +40,20 @@ trail and webhooks. You pay nothing.
 
 ## Features
 
-- **Deploy anywhere** — one codebase runs unchanged on Cloudflare Pages, Netlify and Vercel free tiers
+- **Deploy anywhere** — one codebase runs unchanged on Cloudflare Pages, Netlify and Vercel free tiers, with one-click deploy links below
 - **Drop-in widget** — add one `<script>` and `<formz4u-form>` to any static page; Shadow DOM keeps your styles isolated
 - **In-site embed page** — auto-detects the deployed site URL and shows a copy-ready snippet with working copy buttons
 - **No visitor sign-in** — the browser posts to your function; the function authenticates with a GitHub App installation token
 - **Write-only by design** — no code path can read, list or query submissions; the API never returns a thread URL
+- **File attachments (optional)** — images and short videos are uploaded to GitHub's asset store and linked in the Discussion comment
+- **Email auto-reply (optional)** — send a configurable acknowledgement to the submitter through [Resend](https://resend.com) after delivery succeeds
+- **Slack / Discord notifications (optional)** — the included Actions workflow forwards new bot-authored submissions to webhooks
+- **Multi-language form labels** — built-in English, Spanish, French, German and Hindi labels with a picker and `auto` browser detection
 - **Spam resistant** — honeypot field, submission-timing check and optional [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)
 - **Hardened input handling** — length caps, email validation, control-character stripping, and `@mention` neutralisation so submitters can't mass-ping your users
 - **Origin allow-listing** — with `ALLOWED_ORIGINS` unset, only same-origin browser requests are accepted
 - **Multi-site attribution** — one backend can serve all your projects; every comment and CSV row can include a `Site` label
-- **One-file configuration** — rebrand it, define categories and add showcase entries in [`public/config.js`](public/config.js)
+- **One-file configuration** — rebrand it, define categories, attachments, language and showcase entries in [`public/config.js`](public/config.js)
 - **Showcase page** — list projects using Formz4u and show a configurable "contact me to be added" note
 - **Polished landing page** — quick-start steps, FAQ, open-source callout and contact details built in
 - **CSV export** — an included workflow appends every submission to a spreadsheet-safe CSV (`data/submissions.csv`) with a `Site` column and a manual backfill option
@@ -72,6 +76,14 @@ Then:
 2. Create one Discussion thread per form category and collect their node IDs
 3. Edit [`public/config.js`](public/config.js) with your branding, categories, contact email and showcase entries
 4. Deploy and set the environment variables → **[DEPLOY.md](docs/DEPLOY.md)**
+
+## Deploy in one click
+
+- [Deploy to Cloudflare Pages](https://dash.cloudflare.com/?to=/:account/pages/new/provider/github) — opens the Pages import flow so you can pick your fork and set the `public` output directory. (Cloudflare's `Deploy to Cloudflare` button currently supports Workers apps only, so Pages uses this dashboard link.)
+- [Deploy to Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Automationxperts/contact-form#GH_APP_ID=&GH_PRIVATE_KEY=&GH_INSTALLATION_ID=&DISCUSSION_IDS=) — clones the repo and prompts for the required GitHub App variables.
+- [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https://github.com/Automationxperts/contact-form&env=GH_APP_ID,GH_PRIVATE_KEY,GH_INSTALLATION_ID,DISCUSSION_IDS) — clones the repo and prompts for the required variables.
+
+All three flows still need the Discussion node IDs from [SETUP.md](docs/SETUP.md) and the environment variables listed below. Optional features (attachments, auto-reply, notifications) can be configured after the first deploy.
 
 ## Use it in another static site
 
@@ -106,8 +118,10 @@ flowchart LR
 ```
 
 The function authenticates as a GitHub App installation, mints a short-lived
-token, and appends a single `addDiscussionComment` mutation. It has no read
-capability at all. Full details in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+token, and appends a single `addDiscussionComment` mutation. It never reads or
+lists Discussions or submissions and never returns a comment URL. Optional
+attachment uploads use GitHub's write-only asset upload endpoint with a separate
+server-side `GH_UPLOAD_TOKEN`. Full details in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **Do visitors need a GitHub account?** No. Visitors only see the form and send a
 normal `POST` request to your function. The GitHub App credentials live in the
@@ -135,10 +149,24 @@ window.FORMZ4U_CONFIG = {
   endpoint: '/api/github-submit',
   site: '', // optional label when one backend serves several sites
   categories: [
-    { value: 'general', label: 'General Inquiry' },
+    {
+      value: 'general',
+      label: 'General Inquiry',
+      labels: { es: 'Consulta general', fr: 'Demande générale' },
+    },
     { value: 'bug', label: 'Report a Problem' },
   ],
   showSubjectField: true,
+  // en, es, fr, de, hi, or 'auto' to follow the visitor's browser language.
+  locale: 'en',
+  // Optional file picker. The backend also needs GH_REPO_ID + GH_UPLOAD_TOKEN.
+  attachments: {
+    enabled: true,
+    maxFiles: 3,
+    maxSizeMb: 3,
+    maxTotalMb: 3,
+    accept: 'image/png,image/jpeg,image/gif,image/webp,video/mp4,video/quicktime,video/webm',
+  },
   showcase: {
     title: 'Projects using Formz4u',
     description: 'Real static sites collecting messages with GitHub Discussions.',
@@ -168,6 +196,16 @@ Credentials live in environment variables — see [`.env.example`](.env.example)
 | `DISCUSSION_IDS` | Yes | JSON map of category → discussion node ID |
 | `ALLOWED_ORIGINS` | Recommended | Comma-separated origins allowed to POST; unset means same-origin only |
 | `TURNSTILE_SECRET_KEY` | No | Enables captcha verification |
+| `GH_REPO_ID` | For attachments | Numeric ID of the backend repository |
+| `GH_UPLOAD_TOKEN` | For attachments | User token with push access to the backend repository (the asset endpoint rejects App installation tokens) |
+| `RESEND_API_KEY` | For auto-reply | Resend API key; store as a secret |
+| `AUTO_REPLY_FROM` | For auto-reply | Verified sender, e.g. `Formz4u <formz4u@your-domain.example>` |
+| `AUTO_REPLY_SUBJECT` | No | Auto-reply subject template; supports `{{name}}`, `{{subject}}`, etc. |
+| `AUTO_REPLY_TEMPLATE` | No | Plain-text auto-reply body template |
+
+Slack and Discord notifications use repository **Actions secrets** named
+`SLACK_WEBHOOK_URL` and `DISCORD_WEBHOOK_URL` instead of server environment
+variables. See [docs/SETUP.md](docs/SETUP.md#optional-features).
 
 ## API
 
@@ -183,7 +221,14 @@ Credentials live in environment variables — see [`.env.example`](.env.example)
   "site": "my-docs-site",
   "company": "",
   "elapsedMs": 8421,
-  "turnstileToken": ""
+  "turnstileToken": "",
+  "attachments": [
+    {
+      "name": "screenshot.png",
+      "type": "image/png",
+      "data": "<base64 without the data: prefix>"
+    }
+  ]
 }
 ```
 
@@ -198,9 +243,55 @@ Credentials live in environment variables — see [`.env.example`](.env.example)
 | `company` | — | Honeypot. Must be empty |
 | `elapsedMs` | No | Time on form. Under 2000 ms is rejected |
 | `turnstileToken` | If enabled | Cloudflare Turnstile response token |
+| `attachments` | No | Up to 3 PNG/JPEG/GIF/WebP/MP4/MOV/WebM files, 3 MB total. Requires `GH_UPLOAD_TOKEN` and `GH_REPO_ID`; SVG and documents are rejected |
 
 Responses: `200 {"success": true}` · `400` invalid input or malformed JSON · `403` origin or captcha rejected · `405` wrong method · `422` spam heuristics · `500`
 misconfigured · `502` GitHub unavailable.
+
+## Optional features
+
+### File attachments
+
+Set `GH_REPO_ID` to the backend repository's numeric ID and `GH_UPLOAD_TOKEN` to
+a server-side user token with push access to that repository. GitHub's
+`uploads.github.com/user-attachments/assets` endpoint currently rejects GitHub
+App installation tokens and accepts images/video only, so the upload token is
+kept separate from the App credentials. It is only sent to GitHub, never returned
+to the browser or logged. Attachments are validated for MIME type, extension,
+count and size, and upload failures fail the submission rather than silently
+dropping files. Disable the picker with `attachments.enabled: false` in
+`public/config.js` if you do not configure uploads.
+
+### Email auto-reply
+
+Set `RESEND_API_KEY` and `AUTO_REPLY_FROM` to send a plain-text acknowledgement
+after GitHub accepts the comment. `AUTO_REPLY_SUBJECT` and `AUTO_REPLY_TEMPLATE`
+are optional templates supporting `{{name}}`, `{{email}}`, `{{type}}`,
+`{{subject}}`, `{{message}}` and `{{site}}`. Sender values have newlines stripped
+and template substitutions are single-pass. Auto-reply failures are logged
+server-side and never fail an already-stored submission. Verify your sending
+domain in Resend before enabling this.
+
+### Slack and Discord notifications
+
+The included [`.github/workflows/notify.yml`](.github/workflows/notify.yml)
+workflow listens for new bot-authored Discussion comments and posts formatted
+messages to Slack and/or Discord. Add `SLACK_WEBHOOK_URL` and/or
+`DISCORD_WEBHOOK_URL` under **Settings → Secrets and variables → Actions →
+Secrets**. Emails are masked by default; set the repository variable
+`NOTIFY_INCLUDE_EMAIL=true` only for a private channel. Messages are truncated
+and neutralise mass mentions. Like the CSV export, GitHub only runs
+`discussion_comment` workflows from the default branch.
+
+### Multi-language labels
+
+The full site translates its form headings, labels, validation/status messages
+and selectable category `labels` into `en`, `es`, `fr`, `de` and `hi`. Set
+`locale` in `public/config.js` to a fixed language or `'auto'` to use the
+visitor's browser language; visitors can override it with the language picker.
+The drop-in widget detects its locale from the `locale` attribute, host page
+`lang`, or browser language, and accepts `locale="auto"`. Its labels live in
+`public/embed.js` so it remains a single self-contained script.
 
 ## CSV export
 
@@ -227,11 +318,11 @@ branch so `github-actions[bot]` can commit the CSV.
 ## Project structure
 
 ```text
-public/          Static site — index.html, embed.js, app.js, style.css, config.js, robots.txt
+public/          Static site — index.html, embed.js, app.js, i18n.js, style.css, config.js, robots.txt
 lib/             Platform-agnostic backend logic (start here)
 api/             Vercel + Netlify entry point (thin re-export)
 functions/api/   Cloudflare Pages entry point (thin re-export)
-scripts/         Tested CSV export workflow logic
+scripts/         Tested CSV export and Slack/Discord notification workflow logic
 examples/        Copy-paste integration examples
 test/            Node test-runner suite
 docs/            Setup, embed, deployment and architecture guides
@@ -264,11 +355,11 @@ Want your project listed on the **Projects** page? Email
 - [x] Drop-in embeddable widget (`<script>` tag, no page rebuild)
 - [x] Multi-site attribution and configurable showcase page
 - [x] In-site embed guide with auto-detected site URL and copy buttons
-- [ ] File attachment support via GitHub's asset upload
-- [ ] Optional email auto-reply to the submitter
-- [ ] Slack / Discord notification workflow
-- [ ] Netlify / Vercel / Cloudflare one-click deploy buttons
-- [ ] Multi-language form labels.
+- [x] File attachment support via GitHub's asset upload
+- [x] Optional email auto-reply to the submitter
+- [x] Slack / Discord notification workflow
+- [x] Netlify / Vercel / Cloudflare one-click deploy buttons
+- [x] Multi-language form labels.
 
 Have an idea? [Open a feature request](https://github.com/Automationxperts/contact-form/issues/new/choose).
 

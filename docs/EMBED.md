@@ -27,7 +27,7 @@ Deploy the Formz4u backend once (see [SETUP.md](SETUP.md) and
 
 The deployed site includes an **Embed** page that does this for you: it detects
 the site URL from `window.location.origin` (for example `http://localhost:8788`
-during development or `https://forms4u.automationexpert.dpdns.org` in
+during development or `https://form.automationexpert.dpdns.org` in
 production), fills in the script and endpoint URLs, and offers copy buttons for
 the snippet and the detected URL. You can also add an optional site label there
 and watch the snippet update immediately. The copied snippet works on any other
@@ -71,7 +71,12 @@ you can tell which project it came from.
 | `title` | No | Heading shown above the form |
 | `intro` | No | Short line shown under the heading |
 | `subject` | No | `"true"` shows the optional subject field |
+| `locale` | No | `en`, `es`, `fr`, `de`, `hi`, or `auto` to follow the visitor's browser language. Defaults to the host page `lang` or browser language |
+| `attachments` | No | `"true"` shows the optional file picker. Requires `GH_REPO_ID` + `GH_UPLOAD_TOKEN` on the backend |
 | `turnstile-key` | No | Cloudflare Turnstile site key; requires `TURNSTILE_SECRET_KEY` on the backend |
+
+Attachments accept PNG, JPEG, GIF, WebP, MP4, MOV and WebM up to 3 files and 3 MB
+in total. The widget checks the same limits in the browser before submitting.
 
 The widget uses a Shadow DOM, so host-page CSS does not leak in or out. To match
 your brand, set CSS custom properties on the element:
@@ -114,8 +119,10 @@ or hosts.
 
 ## Option B: deploy the full site
 
-Copy `public/config.js` and edit branding, categories, endpoint and the optional
-showcase list. Deploy the whole repository to Cloudflare Pages, Netlify or Vercel.
+Copy `public/config.js` and edit branding, categories, language, attachments,
+endpoint and the optional showcase list. Deploy the whole repository to
+Cloudflare Pages, Netlify or Vercel using the one-click links in the
+[README](../README.md#deploy-in-one-click).
 
 To list your own projects on the landing page, add entries to `showcase.sites` in
 `public/config.js`:
@@ -141,6 +148,10 @@ note on the Showcase page, the footer contact link and the Embed page help link.
 - Keep `ALLOWED_ORIGINS` tight; never ship `*` in production.
 - Enable Turnstile if the endpoint is public and you expect abuse.
 - Make the backend Discussions repository private if submissions contain personal data.
+- Set `attachments: { enabled: false }` on the site (and omit `attachments="true"`)
+  unless `GH_REPO_ID` and `GH_UPLOAD_TOKEN` are configured on the backend.
+- Never expose the Resend API key or webhook URLs in frontend files; keep them in
+  server environment variables or GitHub Actions secrets.
 
 ---
 

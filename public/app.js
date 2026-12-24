@@ -7,6 +7,77 @@
 
 const CONFIG = window.FORMZ4U_CONFIG || {};
 const VIEWS = ['home', 'features', 'embed', 'showcase', 'contact'];
+const I18N = window.FORMZ4U_I18N || {
+  languages: [{ code: 'en', label: 'English' }],
+  resolveLocale: () => 'en',
+  translate: (_locale, key) => key,
+};
+
+const DEFAULT_ATTACHMENT_ACCEPT =
+  'image/png,image/jpeg,image/gif,image/webp,video/mp4,video/quicktime,video/webm';
+
+function getAttachmentConfig() {
+  const raw = CONFIG.attachments || {};
+  return {
+    enabled: raw.enabled !== false,
+    maxFiles: Number.isFinite(raw.maxFiles) && raw.maxFiles > 0 ? raw.maxFiles : 3,
+    maxSizeMb: Number.isFinite(raw.maxSizeMb) && raw.maxSizeMb > 0 ? raw.maxSizeMb : 3,
+    maxTotalMb: Number.isFinite(raw.maxTotalMb) && raw.maxTotalMb > 0 ? raw.maxTotalMb : 3,
+    accept: raw.accept || DEFAULT_ATTACHMENT_ACCEPT,
+  };
+}
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const comma = result.indexOf(',');
+      resolve(comma === -1 ? result : result.slice(comma + 1));
+    };
+    reader.onerror = () => reject(new Error('Could not read file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+const i18n = {
+  locale: 'en',
+
+  init() {
+    const saved = localStorage.getItem('formz4u-locale');
+    const configured = CONFIG.locale === 'auto' ? navigator.language : CONFIG.locale;
+    this.locale = I18N.resolveLocale(saved || configured || navigator.language || 'en');
+    const select = document.getElementById('contact-language');
+    if (select) {
+      select.replaceChildren(...I18N.languages.map(({ code, label }) => new Option(label, code)));
+      select.value = this.locale;
+      select.addEventListener('change', () => {
+        this.locale = I18N.resolveLocale(select.value);
+        localStorage.setItem('formz4u-locale', this.locale);
+        this.apply();
+      });
+    }
+    this.apply();
+  },
+
+  t(key, vars = {}) {
+    const config = getAttachmentConfig();
+    return I18N.translate(this.locale, key, {
+      maxFiles: config.maxFiles,
+      maxSize: config.maxSizeMb,
+      maxTotal: config.maxTotalMb,
+      ...vars,
+    });
+  },
+
+  apply() {
+    document.documentElement.lang = this.locale;
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = this.t(el.dataset.i18n);
+    });
+    contactForm.applyLocale?.();
+  },
+};
 
 /* -------------------------------------------------------------------------- */
 /* 1. Branding                                                                */
@@ -420,11 +491,13 @@ const contactForm = {
     if (!this.formEl) return;
 
     this.renderCategories();
+    this.configureAttachments();
     if (CONFIG.showSubjectField) document.getElementById('subject-field')?.classList.remove('hidden');
     this.renderTurnstile();
 
     this.formEl.addEventListener('submit', (event) => this.onSubmit(event));
     this.formEl.addEventListener('input', () => this.clearError());
+    this.applyLocale();
   },
 
   renderCategories() {
@@ -432,7 +505,83 @@ const contactForm = {
     const categories = CONFIG.categories || [];
     if (!select || !categories.length) return;
 
-    select.append(...categories.map(({ value, label }) => new Option(label, value)));
+    select.append(...categories.map((category) => new Option(this.categoryLabel(category), category.value)));
+  },
+
+  categoryLabel(category) {
+    const labels = category?.labels || {};
+    return labels[i18n.locale] || category?.label || category?.value || '';
+  },
+
+  applyLocale() {
+    if (!this.formEl) return;
+    const select = document.getElementById('inquiry_type');
+    if (select) {
+      const placeholder = select.querySelector('option[value=""]');
+      if (placeholder) placeholder.textContent = i18n.t('selectType');
+      const categories = CONFIG.categories || [];
+      categories.forEach((category, index) => {
+        const option = select.options[index + 1];
+        if (option && category?.value) option.textContent = this.categoryLabel(category);
+      });
+    }
+    const btn = document.getElementById('submit-btn');
+    if (btn && !btn.disabled) btn.textContent = i18n.t('send');
+  },
+
+  configureAttachments() {
+    const field = document.getElementById('attachment-field');
+    const input = document.getElementById('user_attachments');
+    if (!field || !input) return;
+    const config = getAttachmentConfig();
+    field.classList.toggle('hidden', !config.enabled);
+    input.required = false;
+    input.accept = config.accept;
+  },
+
+  async collectAttachments() {
+    const config = getAttachmentConfig();
+    if (!config.enabled) return [];
+    const input = document.getElementById('user_attachments');
+    const files = Array.from(input?.files || []);
+    if (!files.length) return [];
+    if (files.length > config.maxFiles) {
+      throw new Error(i18n.t('maxFiles'));
+    }
+
+    const allowedTypes = new Set(
+      config.accept
+        .split(',')
+        .map((type) => type.trim().toLowerCase())
+        .filter(Boolean),
+    );
+    const maxFileBytes = config.maxSizeMb * 1024 * 1024;
+    const maxTotalBytes = config.maxTotalMb * 1024 * 1024;
+    let totalBytes = 0;
+    const attachments = [];
+
+    for (const file of files) {
+      if (file.size > maxFileBytes) {
+        throw new Error(i18n.t('fileTooLarge', { name: file.name, maxSize: config.maxSizeMb }));
+      }
+      if (allowedTypes.size && !allowedTypes.has(String(file.type).toLowerCase())) {
+        throw new Error(i18n.t('unsupportedFile', { name: file.name }));
+      }
+      totalBytes += file.size;
+      if (totalBytes > maxTotalBytes) {
+        throw new Error(i18n.t('totalTooLarge', { maxSize: config.maxTotalMb }));
+      }
+
+      let data;
+      try {
+        data = await readFileAsBase64(file);
+      } catch {
+        throw new Error(i18n.t('fileReadError', { name: file.name }));
+      }
+      attachments.push({ name: file.name, type: file.type, data });
+    }
+
+    return attachments;
   },
 
   renderTurnstile() {
@@ -455,6 +604,8 @@ const contactForm = {
     document.getElementById('contact-ui')?.classList.remove('hidden');
     document.getElementById('success-ui')?.classList.add('hidden');
     this.formEl?.reset();
+    const attachments = document.getElementById('user_attachments');
+    if (attachments) attachments.value = '';
     this.clearError();
     this.startedAt = Date.now();
     if (CONFIG.turnstileSiteKey && typeof window.turnstile?.reset === 'function') {
@@ -481,10 +632,10 @@ const contactForm = {
     const btn = document.getElementById('submit-btn');
     if (!btn) return;
     btn.disabled = isLoading;
-    btn.textContent = isLoading ? 'Sending…' : 'Send Message';
+    btn.textContent = isLoading ? i18n.t('sending') : i18n.t('send');
   },
 
-  buildPayload() {
+  async buildPayload() {
     const value = (id) => document.getElementById(id)?.value ?? '';
     return {
       name: value('user_name'),
@@ -497,6 +648,7 @@ const contactForm = {
       company: value('company'),
       elapsedMs: Date.now() - this.startedAt,
       turnstileToken: this.formEl?.querySelector('[name="cf-turnstile-response"]')?.value || '',
+      attachments: await this.collectAttachments(),
     };
   },
 
@@ -507,15 +659,16 @@ const contactForm = {
     this.setLoading(true);
 
     try {
+      const payload = await this.buildPayload();
       const response = await fetch(CONFIG.endpoint || '/api/github-submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(this.buildPayload()),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'Your message could not be sent. Please try again.');
+        throw new Error(data.error || i18n.t('genericError'));
       }
 
       document.getElementById('contact-ui')?.classList.add('hidden');
@@ -538,6 +691,7 @@ document.addEventListener('DOMContentLoaded', () => {
   themeManager.init();
   showcase.render();
   embed.init();
+  i18n.init();
   contactForm.init();
 
   document.querySelectorAll('[data-navigate]').forEach((el) => {

@@ -71,12 +71,42 @@ describe('Formz4u branding and embed page', () => {
     assert.doesNotMatch(app, /threadquill|GITCONNECT/i);
   });
 
+  it('adds one-click deploy buttons and multi-language form labels', () => {
+    const html = read('public/index.html');
+    assert.match(html, /dash\.cloudflare\.com\/\?to=\/:account\/pages\/new\/provider\/github/);
+    assert.match(html, /app\.netlify\.com\/start\/deploy\?repository=https:\/\/github\.com\/Automationxperts\/contact-form/);
+    assert.match(html, /vercel\.com\/new\/clone\?repository-url=https:\/\/github\.com\/Automationxperts\/contact-form/);
+    assert.match(html, /src="i18n\.js"/);
+    assert.match(html, /id="contact-language"/);
+    assert.match(html, /data-i18n="name"/);
+    assert.match(html, /id="user_attachments"/);
+
+    const i18n = read('public/i18n.js');
+    for (const locale of ['en', 'es', 'fr', 'de', 'hi']) {
+      assert.match(i18n, new RegExp(`^\\s{4}${locale}: \\{`, 'm'));
+    }
+    const widget = read('public/embed.js');
+    assert.match(widget, /resolveLocale/);
+    assert.match(widget, /attachments/);
+    assert.match(widget, /Attachments/);
+    assert.match(widget, /getAttribute\('attachments'\) === 'true'/);
+
+    const readme = read('README.md');
+    assert.match(readme, /dash\.cloudflare\.com\/\?to=\/:account\/pages\/new\/provider\/github/);
+    assert.match(readme, /app\.netlify\.com\/start\/deploy\?repository=https:\/\/github\.com\/Automationxperts\/contact-form/);
+    assert.match(readme, /vercel\.com\/new\/clone\?repository-url=https:\/\/github\.com\/Automationxperts\/contact-form/);
+    assert.match(readme, /GH_UPLOAD_TOKEN/);
+    assert.match(readme, /RESEND_API_KEY/);
+    assert.match(readme, /SLACK_WEBHOOK_URL/);
+  });
+
   it('keeps the public site free of the old name and email', () => {
     const files = [
       'public/index.html',
       'public/app.js',
       'public/config.js',
       'public/embed.js',
+      'public/i18n.js',
       'public/style.css',
       'public/robots.txt',
       'examples/embed.html',

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
+import { buildAutoReply } from '../lib/auto-reply.js';
 import { submit } from '../lib/handler.js';
 
 const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -84,5 +85,137 @@ describe('submit pipeline', () => {
   it('rejects an invalid submission before calling GitHub', async () => {
     await assert.rejects(() => submit({ ...PAYLOAD, email: 'nope' }, ENV), /valid email/);
     assert.equal(calls.length, 0);
+  });
+
+  it('uploads attachments with the upload token before adding the comment', async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options = {}) => {
+      const target = String(url);
+      if (target.startsWith('https://uploads.github.com/user-attachments/assets')) {
+        calls.push({ url: target, options });
+        assert.equal(options.headers.Authorization, 'Bearer github_pat_upload');
+        assert.equal(options.headers['Content-Type'], 'application/octet-stream');
+        return new Response(
+          JSON.stringify({ url: 'https://github.com/user-attachments/assets/shot-1' }),
+          { status: 201, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      return realFetch(url, options);
+    };
+
+    try {
+      const result = await submit(
+        {
+          ...PAYLOAD,
+          attachments: [
+            { name: 'shot.png', type: 'image/png', data: Buffer.from('png-bytes').toString('base64') },
+          ],
+        },
+        {
+          ...ENV,
+          GH_REPO_ID: '910564082',
+          GH_UPLOAD_TOKEN: 'github_pat_upload',
+        },
+      );
+      assert.deepEqual(result, { success: true });
+
+      const uploadIndex = calls.findIndex((call) => call.url.startsWith('https://uploads.github.com/'));
+      const graphqlIndex = calls.findIndex((call) => call.url === 'https://api.github.com/graphql');
+      assert.ok(uploadIndex !== -1 && uploadIndex < graphqlIndex);
+      assert.match(calls[uploadIndex].url, /repository_id=910564082/);
+      assert.match(calls[uploadIndex].url, /name=shot\.png/);
+      assert.ok(!calls.some((call) => call.url.includes('/installation/repositories')));
+
+      const graphql = calls[graphqlIndex];
+      const body = JSON.parse(graphql.options.body);
+      assert.match(body.variables.body, /\*\*Attachments:\*\*/);
+      assert.match(body.variables.body, /https:\/\/github\.com\/user-attachments\/assets\/shot-1/);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it('requires upload configuration before trying to upload attachments', async () => {
+    const attachment = {
+      name: 'shot.png',
+      type: 'image/png',
+      data: Buffer.from('png-bytes').toString('base64'),
+    };
+    await assert.rejects(
+      () => submit({ ...PAYLOAD, attachments: [attachment] }, ENV),
+      /GH_UPLOAD_TOKEN/,
+    );
+    await assert.rejects(
+      () =>
+        submit(
+          { ...PAYLOAD, attachments: [attachment] },
+          { ...ENV, GH_UPLOAD_TOKEN: 'github_pat_upload' },
+        ),
+      /GH_REPO_ID/,
+    );
+    assert.equal(calls.length, 0);
+  });
+
+  it('sends an optional auto-reply after GitHub accepts the comment', async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options = {}) => {
+      const target = String(url);
+      if (target === 'https://api.resend.com/emails') {
+        calls.push({ url: target, options });
+        return new Response(JSON.stringify({ id: 'email_1' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      return realFetch(url, options);
+    };
+
+    try {
+      const result = await submit(PAYLOAD, {
+        ...ENV,
+        RESEND_API_KEY: 're_test',
+        AUTO_REPLY_FROM: 'Formz4u <formz4u@example.com>',
+        AUTO_REPLY_SUBJECT: 'We got your message, {{name}}',
+      });
+      assert.deepEqual(result, { success: true });
+      const resendIndex = calls.findIndex((call) => call.url === 'https://api.resend.com/emails');
+      const graphqlIndex = calls.findIndex((call) => call.url === 'https://api.github.com/graphql');
+      assert.ok(resendIndex > graphqlIndex);
+      const body = JSON.parse(calls[resendIndex].options.body);
+      assert.equal(body.to, 'ada@example.com');
+      assert.equal(body.subject, 'We got your message, Ada Lovelace');
+      assert.match(body.text, /Hello from the test suite/);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it('does not fail the submission when the optional auto-reply provider errors', async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url) === 'https://api.resend.com/emails') {
+        return new Response('provider unavailable', { status: 503 });
+      }
+      return realFetch(url, options);
+    };
+
+    try {
+      const result = await submit(PAYLOAD, {
+        ...ENV,
+        RESEND_API_KEY: 're_test',
+        AUTO_REPLY_FROM: 'Formz4u <formz4u@example.com>',
+      });
+      assert.deepEqual(result, { success: true });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it('renders auto-reply templates without re-expanding user text', () => {
+    const reply = buildAutoReply(
+      { ...PAYLOAD, message: 'Literal {{name}} placeholder.' },
+      { from: 'Formz4u <a@b.dev>', subject: 'Thanks', template: 'Hi {{name}}: {{message}}' },
+    );
+    assert.equal(reply.text, 'Hi Ada Lovelace: Literal {{name}} placeholder.\n');
   });
 });

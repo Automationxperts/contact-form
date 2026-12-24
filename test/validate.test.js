@@ -78,6 +78,37 @@ describe('loadConfig', () => {
     const c = loadConfig({ ...BASE_ENV, ALLOWED_ORIGINS: 'https://a.dev/, https://b.dev' });
     assert.deepEqual(c.allowedOrigins, ['https://a.dev', 'https://b.dev']);
   });
+
+  it('reads GH_REPO_ID and the optional auto-reply configuration', () => {
+    const c = loadConfig({
+      ...BASE_ENV,
+      GH_REPO_ID: ' 910564082 ',
+      GH_UPLOAD_TOKEN: 'github_pat_test',
+      RESEND_API_KEY: 're_test',
+      AUTO_REPLY_FROM: 'Formz4u <formz4u@example.com>',
+      AUTO_REPLY_SUBJECT: 'Thanks {{name}}',
+      AUTO_REPLY_TEMPLATE: 'Hello {{name}}\\nBye',
+    });
+    assert.equal(c.repoId, '910564082');
+    assert.equal(c.uploadToken, 'github_pat_test');
+    assert.equal(c.autoReply.enabled, true);
+    assert.equal(c.autoReply.apiKey, 're_test');
+    assert.equal(c.autoReply.from, 'Formz4u <formz4u@example.com>');
+    assert.equal(c.autoReply.subject, 'Thanks {{name}}');
+    assert.equal(c.autoReply.template, 'Hello {{name}}\nBye');
+  });
+
+  it('keeps auto-reply disabled until both provider key and sender are set', () => {
+    assert.equal(loadConfig({ ...BASE_ENV, RESEND_API_KEY: 're_test' }).autoReply.enabled, false);
+    assert.equal(loadConfig({ ...BASE_ENV, AUTO_REPLY_FROM: 'a@b.dev' }).autoReply.enabled, false);
+  });
+
+  it('rejects a non-numeric GH_REPO_ID', () => {
+    assert.throws(
+      () => loadConfig({ ...BASE_ENV, GH_REPO_ID: 'R_kgDO123' }),
+      /numeric GitHub repository ID/,
+    );
+  });
 });
 
 describe('validateSubmission', () => {
@@ -159,6 +190,69 @@ describe('validateSubmission', () => {
     assert.throws(() => validateSubmission('nope', config), ValidationError);
     assert.throws(() => validateSubmission([], config), ValidationError);
   });
+
+  it('accepts supported attachments and decodes their base64 data', () => {
+    const bytes = Buffer.from([1, 2, 3, 4, 5]);
+    const submission = validateSubmission(
+      {
+        ...valid(),
+        attachments: [
+          { name: '../screenshots/shot.png', type: 'image/png', data: bytes.toString('base64') },
+        ],
+      },
+      config,
+    );
+    assert.equal(submission.attachments.length, 1);
+    assert.equal(submission.attachments[0].name, 'shot.png');
+    assert.equal(submission.attachments[0].type, 'image/png');
+    assert.equal(submission.attachments[0].size, 5);
+    assert.deepEqual(Array.from(submission.attachments[0].bytes), [1, 2, 3, 4, 5]);
+  });
+
+  it('rejects unsupported, malformed and oversized attachments', () => {
+    assert.throws(
+      () =>
+        validateSubmission(
+          { ...valid(), attachments: [{ name: 'notes.txt', type: 'text/plain', data: 'aGk=' }] },
+          config,
+        ),
+      /unsupported file type/,
+    );
+    assert.throws(
+      () =>
+        validateSubmission(
+          { ...valid(), attachments: [{ name: 'shot.png', type: 'image/png', data: 'not base64!' }] },
+          config,
+        ),
+      /not valid base64/,
+    );
+    assert.throws(
+      () =>
+        validateSubmission(
+          {
+            ...valid(),
+            attachments: [{ name: 'shot.exe', type: 'image/png', data: 'aGk=' }],
+          },
+          config,
+        ),
+      /unsupported file type/,
+    );
+    assert.throws(
+      () =>
+        validateSubmission(
+          {
+            ...valid(),
+            attachments: Array.from({ length: 4 }, (_, index) => ({
+              name: `shot-${index}.png`,
+              type: 'image/png',
+              data: 'aGk=',
+            })),
+          },
+          config,
+        ),
+      /up to 3 files/,
+    );
+  });
 });
 
 describe('buildComment', () => {
@@ -198,5 +292,21 @@ describe('buildComment', () => {
     const payload = { ...valid(), message: 'Please email me at ada@example.com.' };
     const comment = buildComment(validateSubmission(payload, config));
     assert.ok(comment.includes('Please email me at ada@example.com.'));
+  });
+
+  it('appends escaped attachment links after the message block', () => {
+    const submission = validateSubmission(valid(), config);
+    const comment = buildComment({
+      ...submission,
+      attachments: [
+        { name: 'my [file] (1).png', url: 'https://github.com/user-attachments/assets/abc-123' },
+      ],
+    });
+    assert.match(comment, /^\*\*Attachments:\*\*$/m);
+    assert.match(
+      comment,
+      /- \[my \\\[file\\\] \\\(1\\\)\.png\]\(https:\/\/github\.com\/user-attachments\/assets\/abc-123\)/,
+    );
+    assert.ok(comment.indexOf('**Attachments:**') > comment.indexOf('```'));
   });
 });
