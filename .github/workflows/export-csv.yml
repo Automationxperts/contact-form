@@ -44,7 +44,7 @@ jobs:
 
             - name: Append submission row
               id: append
-              uses: actions/github-script@v7
+              uses: actions/github-script@v9
               env:
                   INCLUDE_EMAIL: ${{ vars.EXPORT_INCLUDE_EMAIL }}
               with:
