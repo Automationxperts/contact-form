@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.3.5] - 2026-12-24
+
+### Added
+
+- Project logo wired into the site: `public/logo.png` in the header mark,
+  `public/favicon.png` as the browser icon, `public/apple-touch-icon.png` for
+  mobile home screens, and the logo as the Open Graph / Twitter preview image.
+  The supplied image was converted from JPEG-in-PNG to real PNGs at each size.
+
+### Changed
+
+- Public site assets now use root-relative URLs (`/style.css`, `/app.js`,
+  `/favicon.png`, and so on) so clean section URLs with a trailing slash still
+  load every asset correctly before the router normalises the address.
+
 ## [1.3.4] - 2026-12-24
 
 ### Changed

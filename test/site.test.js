@@ -24,6 +24,23 @@ describe('Formz4u branding and embed page', () => {
     assert.match(read('lib/config.js'), /formz4u-contact-form/);
   });
 
+  it('uses the project logo and PNG favicons', () => {
+    const html = read('public/index.html');
+    assert.match(html, /<link rel="icon" type="image\/png"[^>]*href="\/favicon\.png"/);
+    assert.match(html, /rel="apple-touch-icon"[^>]*href="\/apple-touch-icon\.png"/);
+    assert.match(html, /<img src="\/logo\.png"[^>]*class="logo-mark"/);
+    assert.match(html, /href="\/style\.css"/);
+    assert.match(html, /src="\/i18n\.js"/);
+    assert.match(html, /src="\/app\.js"/);
+    assert.match(html, /property="og:image" content="https:\/\/form\.automationexpert\.dpdns\.org\/logo\.png"/);
+
+    const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    for (const asset of ['public/logo.png', 'public/favicon.png', 'public/apple-touch-icon.png']) {
+      const bytes = readFileSync(new URL(`../${asset}`, import.meta.url));
+      assert.deepEqual(bytes.subarray(0, 8), pngSignature, `${asset} is not a PNG`);
+    }
+  });
+
   it('keeps file attachments disabled by default', () => {
     assert.equal(loadPublicConfig('localhost').attachments.enabled, false);
     const html = read('public/index.html');
@@ -109,7 +126,7 @@ describe('Formz4u branding and embed page', () => {
     assert.match(html, /dash\.cloudflare\.com\/\?to=\/:account\/pages\/new\/provider\/github/);
     assert.match(html, /app\.netlify\.com\/start\/deploy\?repository=https:\/\/github\.com\/Automationxperts\/contact-form/);
     assert.match(html, /vercel\.com\/new\/clone\?repository-url=https:\/\/github\.com\/Automationxperts\/contact-form/);
-    assert.match(html, /src="i18n\.js"/);
+    assert.match(html, /src="\/i18n\.js"/);
     assert.match(html, /id="contact-language"/);
     assert.match(html, /data-i18n="name"/);
     assert.match(html, /id="user_attachments"/);
