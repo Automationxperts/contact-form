@@ -199,8 +199,7 @@ Credentials live in environment variables — see [`.env.example`](.env.example)
 | `elapsedMs` | No | Time on form. Under 2000 ms is rejected |
 | `turnstileToken` | If enabled | Cloudflare Turnstile response token |
 
-Responses: `200 {"success": true}` · `400` invalid input or malformed JSON · `403` origin or
-captcha rejected · `405` wrong method · `422` spam heuristics · `500`
+Responses: `200 {"success": true}` · `400` invalid input or malformed JSON · `403` origin or captcha rejected · `405` wrong method · `422` spam heuristics · `500`
 misconfigured · `502` GitHub unavailable.
 
 ## CSV export
@@ -218,11 +217,9 @@ submission comment authored by the GitHub App bot is appended to
 - Pre-`Site` 7-column files and the older `main` branch 5-column format are
   migrated automatically when the next row is written.
 
-To **backfill** existing submissions (for example after merging the workflow or
-adding the `Site` column), open **Actions → Export submissions to CSV → Run
+To **backfill** existing submissions (for example after merging the workflow or adding the `Site` column), open **Actions → Export submissions to CSV → Run
 workflow** and enter a Discussion number. Every bot-authored comment in that
-discussion that is not already in the CSV is appended; human-written comments
-are ignored. Leave the input empty to run a no-op check.
+discussion that is not already in the CSV is appended; human-written comments are ignored. Leave the input empty to run a no-op check.
 
 The workflow needs `contents: write` permission and an unprotected default
 branch so `github-actions[bot]` can commit the CSV.
@@ -260,8 +257,7 @@ and swap the widget name in [`public/embed.js`](public/embed.js) without touchin
 the backend.
 
 Want your project listed on the **Projects** page? Email
-[formz4u@automationexpert.dpdns.org](mailto:formz4u@automationexpert.dpdns.org)
-or open a pull request adding it to `showcase.sites`.
+[formz4u@automationexpert.dpdns.org](mailto:formz4u@automationexpert.dpdns.org) or open a pull request adding it to `showcase.sites`.
 
 ## Roadmap
 
@@ -272,17 +268,15 @@ or open a pull request adding it to `showcase.sites`.
 - [ ] Optional email auto-reply to the submitter
 - [ ] Slack / Discord notification workflow
 - [ ] Netlify / Vercel / Cloudflare one-click deploy buttons
-- [ ] Multi-language form labels
+- [ ] Multi-language form labels.
 
 Have an idea? [Open a feature request](https://github.com/Automationxperts/contact-form/issues/new/choose).
 
 ## Contributing
 
-Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Good first
-issues are labelled [`good first issue`](https://github.com/Automationxperts/contact-form/labels/good%20first%20issue).
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues are labelled [`good first issue`](https://github.com/Automationxperts/contact-form/labels/good%20first%20issue).
 
-Found a security problem? Please follow [SECURITY.md](SECURITY.md) rather than
-opening a public issue.
+Found a security problem? Please follow [SECURITY.md](SECURITY.md) rather than opening a public issue.
 
 ## License
 
