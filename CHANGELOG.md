@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.3.2] - 2026-12-24
+
+### Fixed
+
+- Submitting the form with a file when the optional attachment credentials are
+  missing no longer returns the generic `The contact form is not configured
+  correctly.` error. It now returns a clear `503` message explaining that file
+  attachments are not enabled on the site yet, while text-only submissions keep
+  working.
+
+### Documentation
+
+- Documented that `GH_UPLOAD_TOKEN` must be configured as a server secret before
+  attachments can be uploaded in production.
+
 ## [1.3.1] - 2026-12-24
 
 ### Fixed

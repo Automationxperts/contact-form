@@ -316,6 +316,7 @@ features.
 | CSV export workflow does not trigger | The workflow file is not on the default branch | GitHub only fires `discussion_comment` workflows from the default branch — merge it there first |
 | `data/submissions.csv` is committed with unmasked emails | `EXPORT_INCLUDE_EMAIL` is set to `true` | Unset the repository variable; never enable it in a public repository |
 | Attachment upload returns `404` | `GH_UPLOAD_TOKEN` lacks push access, is a GitHub App installation token, or `GH_REPO_ID` is wrong | Use a user token with push access to the backend repository and the correct numeric `GH_REPO_ID` |
+| `File attachments are not enabled on this site yet.` | `GH_UPLOAD_TOKEN` (or `GH_REPO_ID`) is not set on the deployed backend | Add the missing secret/variable to the active deployment environment and redeploy; text-only submissions do not need it |
 | Attachment rejected as unsupported | Only PNG/JPEG/GIF/WebP/MP4/MOV/WebM are accepted, up to 3 files and 3 MB total | Convert the file or disable attachments in `public/config.js` |
 | Auto-reply is not sent | `RESEND_API_KEY` or `AUTO_REPLY_FROM` is missing, or the sender domain is not verified | Check both variables and the server logs; a provider error does not fail the submission |
 | Slack/Discord workflow does not trigger | The workflow is not on the default branch, or the comment was written by a human | Merge the workflow to the default branch; only bot-authored comments notify |

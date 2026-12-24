@@ -225,6 +225,27 @@ describe('submit pipeline', () => {
     assert.equal(calls.length, 0);
   });
 
+  it('returns a specific attachment error instead of a generic config error', async () => {
+    const { onRequestPost } = await import('../lib/handler.js');
+    const attachment = {
+      name: 'shot.png',
+      type: 'image/png',
+      data: Buffer.from('png-bytes').toString('base64'),
+    };
+    const request = new Request('https://forms.example.com/api/github-submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://forms.example.com',
+      },
+      body: JSON.stringify({ ...PAYLOAD, attachments: [attachment] }),
+    });
+    const response = await onRequestPost({ request, env: ENV });
+    assert.equal(response.status, 503);
+    assert.match((await response.json()).error, /attachments are not enabled/i);
+    assert.equal(calls.length, 0);
+  });
+
   it('sends an optional auto-reply after GitHub accepts the comment', async () => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = async (url, options = {}) => {
