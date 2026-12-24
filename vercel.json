@@ -2,6 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
   "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/features", "destination": "/index.html" },
+    { "source": "/features/", "destination": "/index.html" },
+    { "source": "/embed", "destination": "/index.html" },
+    { "source": "/embed/", "destination": "/index.html" },
+    { "source": "/projects", "destination": "/index.html" },
+    { "source": "/projects/", "destination": "/index.html" },
+    { "source": "/showcase", "destination": "/index.html" },
+    { "source": "/showcase/", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" },
+    { "source": "/contact/", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

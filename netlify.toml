@@ -15,6 +15,48 @@
   status = 200
   force = true
 
+# Clean SPA routes: rewrite to the app shell without changing the URL.
+[[redirects]]
+  from = "/features"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/features/"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/embed"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/embed/"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/projects"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/projects/"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/showcase"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/showcase/"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/contact"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/contact/"
+  to = "/index.html"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]

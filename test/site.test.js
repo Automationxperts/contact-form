@@ -32,6 +32,35 @@ describe('Formz4u branding and embed page', () => {
     assert.doesNotMatch(html, /attachments="true"/);
   });
 
+  it('uses clean section URLs with rewrites for every host', () => {
+    const app = read('public/app.js');
+    assert.match(app, /features: '\/features'/);
+    assert.match(app, /embed: '\/embed'/);
+    assert.match(app, /showcase: '\/projects'/);
+    assert.match(app, /contact: '\/contact'/);
+    assert.match(app, /history\.pushState/);
+    assert.match(app, /history\.replaceState/);
+
+    const routes = ['features', 'embed', 'projects', 'showcase', 'contact'];
+    const redirects = read('public/_redirects');
+    for (const route of routes) {
+      assert.match(redirects, new RegExp(`^/${route} /index\\.html 200$`, 'm'));
+    }
+
+    const netlify = read('netlify.toml');
+    for (const route of routes) {
+      assert.match(netlify, new RegExp(`from = "/${route}"\\s+to = "/index\\.html"\\s+status = 200`));
+    }
+
+    const vercel = JSON.parse(read('vercel.json'));
+    for (const route of routes) {
+      assert.ok(
+        vercel.rewrites.some((rewrite) => rewrite.source === `/${route}` && rewrite.destination === '/index.html'),
+        `missing Vercel rewrite for /${route}`,
+      );
+    }
+  });
+
   it('keeps the endpoint same-origin except on the public Vercel host', () => {
     assert.equal(loadPublicConfig('localhost').endpoint, '/api/github-submit');
     assert.equal(loadPublicConfig('contact-form-5he.pages.dev').endpoint, '/api/github-submit');

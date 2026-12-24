@@ -141,6 +141,33 @@ const branding = {
 /* 2. SPA routing                                                             */
 /* -------------------------------------------------------------------------- */
 
+const ROUTES = {
+  home: '/',
+  features: '/features',
+  embed: '/embed',
+  showcase: '/projects',
+  contact: '/contact',
+};
+
+const PATH_ROUTES = {
+  '/': 'home',
+  '/home': 'home',
+  '/index.html': 'home',
+  '/features': 'features',
+  '/embed': 'embed',
+  '/projects': 'showcase',
+  '/showcase': 'showcase',
+  '/contact': 'contact',
+};
+
+function viewFromLocation() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (path !== '/') return PATH_ROUTES[path] || null;
+  // Keep old `#features` bookmarks working and upgrade them to clean paths.
+  const hash = window.location.hash.replace(/^#\/?/, '');
+  return VIEWS.includes(hash) ? hash : 'home';
+}
+
 const router = {
   current: '',
 
@@ -157,7 +184,7 @@ const router = {
 
     window.lucide?.createIcons();
     if (historyMode !== 'none') {
-      const url = `#${viewId}`;
+      const url = ROUTES[viewId] || '/';
       if (historyMode === 'replace') {
         window.history.replaceState({ view: viewId }, '', url);
       } else {
@@ -171,8 +198,8 @@ const router = {
   },
 
   syncFromLocation() {
-    const hash = window.location.hash.replace('#', '');
-    if (VIEWS.includes(hash)) this.navigate(hash, { historyMode: 'none' });
+    const viewId = viewFromLocation();
+    if (viewId) this.navigate(viewId, { historyMode: 'none' });
   },
 
   updateNavLinks(activeId) {
@@ -704,10 +731,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('theme-btn')?.addEventListener('click', () => themeManager.toggle());
 
   window.addEventListener('popstate', () => router.syncFromLocation());
-  window.addEventListener('hashchange', () => router.syncFromLocation());
-
-  const hash = window.location.hash.replace('#', '');
-  router.navigate(VIEWS.includes(hash) ? hash : 'home', {
-    historyMode: VIEWS.includes(hash) ? 'replace' : 'push',
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace(/^#\/?/, '');
+    if (VIEWS.includes(hash)) router.navigate(hash, { historyMode: 'replace' });
   });
+
+  router.navigate(viewFromLocation() || 'home', { historyMode: 'replace' });
 });

@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.3.4] - 2026-12-24
+
+### Changed
+
+- Section navigation now uses clean paths (`/features`, `/embed`, `/projects`,
+  `/contact`, plus the `/showcase` alias) instead of hash URLs. Legacy
+  `#features`-style bookmarks are upgraded to the clean URL on load.
+- Added SPA rewrites for those paths on Cloudflare Pages (`public/_redirects`),
+  Netlify (`netlify.toml`) and Vercel (`vercel.json`) so direct links and page
+  refreshes keep working on every supported host.
+
 ## [1.3.3] - 2026-12-24
 
 ### Changed
