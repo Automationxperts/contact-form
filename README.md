@@ -196,7 +196,7 @@ Credentials live in environment variables — see [`.env.example`](.env.example)
 | `DISCUSSION_IDS` | Yes | JSON map of category → discussion node ID |
 | `ALLOWED_ORIGINS` | Recommended | Comma-separated origins allowed to POST; unset means same-origin only |
 | `TURNSTILE_SECRET_KEY` | No | Enables captcha verification |
-| `GH_REPO_ID` | For attachments | Numeric ID of the backend repository |
+| `GH_REPO_ID` | For attachments | Numeric ID of the backend repository (a repository node ID like `R_...` is also accepted and resolved on upload) |
 | `GH_UPLOAD_TOKEN` | For attachments | User token with push access to the backend repository (the asset endpoint rejects App installation tokens) |
 | `RESEND_API_KEY` | For auto-reply | Resend API key; store as a secret |
 | `AUTO_REPLY_FROM` | For auto-reply | Verified sender, e.g. `Formz4u <formz4u@your-domain.example>` |

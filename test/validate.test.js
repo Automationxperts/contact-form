@@ -103,11 +103,9 @@ describe('loadConfig', () => {
     assert.equal(loadConfig({ ...BASE_ENV, AUTO_REPLY_FROM: 'a@b.dev' }).autoReply.enabled, false);
   });
 
-  it('rejects a non-numeric GH_REPO_ID', () => {
-    assert.throws(
-      () => loadConfig({ ...BASE_ENV, GH_REPO_ID: 'R_kgDO123' }),
-      /numeric GitHub repository ID/,
-    );
+  it('does not fail config loading for a repository node ID or malformed GH_REPO_ID', () => {
+    assert.equal(loadConfig({ ...BASE_ENV, GH_REPO_ID: 'R_kgDO123' }).repoId, 'R_kgDO123');
+    assert.equal(loadConfig({ ...BASE_ENV, GH_REPO_ID: 'owner/repo' }).repoId, 'owner/repo');
   });
 });
 

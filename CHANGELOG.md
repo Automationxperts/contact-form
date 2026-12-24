@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-24
+
+### Fixed
+
+- `GH_REPO_ID` is no longer validated as strictly numeric while loading the
+  shared configuration. A repository node ID (`R_...`) or stale optional
+  attachment setting caused every text-only submission to fail with
+  `The contact form is not configured correctly.` even though attachments were
+  unused.
+- Repository node IDs in `GH_REPO_ID` are now resolved to their numeric database
+  ID through GraphQL only when a file is actually uploaded, so existing
+  deployments using the node ID work without editing environment variables.
+
 ## [1.3.0] - 2026-12-24
 
 ### Added

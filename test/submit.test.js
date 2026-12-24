@@ -87,6 +87,16 @@ describe('submit pipeline', () => {
     assert.equal(calls.length, 0);
   });
 
+  it('submits normally when optional GH_REPO_ID is a repository node ID', async () => {
+    const result = await submit(PAYLOAD, {
+      ...ENV,
+      GH_REPO_ID: 'R_kgDONkYa8g',
+    });
+    assert.deepEqual(result, { success: true });
+    const graphql = calls.find((call) => call.url === 'https://api.github.com/graphql');
+    assert.ok(graphql);
+  });
+
   it('uploads attachments with the upload token before adding the comment', async () => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = async (url, options = {}) => {
@@ -130,6 +140,65 @@ describe('submit pipeline', () => {
       const body = JSON.parse(graphql.options.body);
       assert.match(body.variables.body, /\*\*Attachments:\*\*/);
       assert.match(body.variables.body, /https:\/\/github\.com\/user-attachments\/assets\/shot-1/);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it('resolves a repository node ID to its numeric ID before attaching files', async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options = {}) => {
+      const target = String(url);
+      if (target === 'https://api.github.com/graphql') {
+        const body = JSON.parse(options.body);
+        if (body.query.includes('RepositoryDatabaseId')) {
+          calls.push({ url: target, options });
+          assert.equal(options.headers.Authorization, 'Bearer github_pat_upload');
+          return new Response(
+            JSON.stringify({ data: { node: { databaseId: 910564082 } } }),
+            { status: 200, headers: { 'content-type': 'application/json' } },
+          );
+        }
+      }
+      if (target.startsWith('https://uploads.github.com/user-attachments/assets')) {
+        calls.push({ url: target, options });
+        return new Response(
+          JSON.stringify({ url: 'https://github.com/user-attachments/assets/shot-3' }),
+          { status: 201, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      return realFetch(url, options);
+    };
+
+    try {
+      const result = await submit(
+        {
+          ...PAYLOAD,
+          attachments: [
+            { name: 'shot.png', type: 'image/png', data: Buffer.from('png-bytes').toString('base64') },
+          ],
+        },
+        {
+          ...ENV,
+          GH_REPO_ID: 'R_kgDONkYa8g',
+          GH_UPLOAD_TOKEN: 'github_pat_upload',
+        },
+      );
+      assert.deepEqual(result, { success: true });
+
+      const resolverIndex = calls.findIndex((call) =>
+        call.url === 'https://api.github.com/graphql' &&
+        JSON.parse(call.options.body).query.includes('RepositoryDatabaseId'),
+      );
+      const uploadIndex = calls.findIndex((call) =>
+        call.url.startsWith('https://uploads.github.com/'),
+      );
+      const commentIndex = calls.findIndex((call) =>
+        call.url === 'https://api.github.com/graphql' &&
+        JSON.parse(call.options.body).query.includes('AddComment'),
+      );
+      assert.ok(resolverIndex !== -1 && resolverIndex < uploadIndex && uploadIndex < commentIndex);
+      assert.match(calls[uploadIndex].url, /repository_id=910564082/);
     } finally {
       globalThis.fetch = realFetch;
     }

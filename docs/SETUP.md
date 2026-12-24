@@ -194,7 +194,7 @@ these environment variables:
 | `DISCUSSION_ID_<TYPE>` | Yes* | Alternative: one variable per category |
 | `ALLOWED_ORIGINS` | Recommended | Comma-separated origins allowed to POST |
 | `TURNSTILE_SECRET_KEY` | No | Enables Cloudflare Turnstile verification |
-| `GH_REPO_ID` | For attachments | Numeric backend repository ID |
+| `GH_REPO_ID` | For attachments | Numeric backend repository ID (or a repository node ID like `R_...`, resolved when a file is uploaded) |
 | `GH_UPLOAD_TOKEN` | For attachments | User token with push access to the backend repo; only used for asset uploads |
 | `RESEND_API_KEY` | For auto-reply | Resend API key — store as a **secret** |
 | `AUTO_REPLY_FROM` | For auto-reply | Verified sender address/name |
@@ -238,7 +238,10 @@ The full site shows a file picker by default; the drop-in widget opts in with
 `attachments="true"`. The backend requires two extra server-side variables:
 
 1. **`GH_REPO_ID`** — the numeric ID of the backend repository. Find it with
-   `gh api repos/OWNER/REPO --jq .id`, or from the repository page metadata.
+   `gh api repos/OWNER/REPO --jq .id`, or from the repository page metadata. A
+   GraphQL repository node ID (`R_...`) also works; the backend resolves it to
+   the numeric database ID when a file is uploaded. A stale or non-numeric value
+   never blocks ordinary text-only submissions.
 2. **`GH_UPLOAD_TOKEN`** — a user token (classic PAT with `repo` scope, or a
    fine-grained PAT with **Contents: Read and write** on the backend repository)
    that has push access. GitHub's `user-attachments` endpoint rejects GitHub App
