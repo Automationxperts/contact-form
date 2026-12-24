@@ -42,10 +42,6 @@ describe('Formz4u branding and embed page', () => {
     assert.match(app, /history\.replaceState/);
 
     const routes = ['features', 'embed', 'projects', 'showcase', 'contact'];
-    const redirects = read('public/_redirects');
-    for (const route of routes) {
-      assert.match(redirects, new RegExp(`^/${route} /index\\.html 200$`, 'm'));
-    }
 
     const netlify = read('netlify.toml');
     for (const route of routes) {
@@ -55,7 +51,7 @@ describe('Formz4u branding and embed page', () => {
     const vercel = JSON.parse(read('vercel.json'));
     for (const route of routes) {
       assert.ok(
-        vercel.rewrites.some((rewrite) => rewrite.source === `/${route}` && rewrite.destination === '/index.html'),
+        vercel.rewrites.some((rewrite) => rewrite.source === `/${route}` && rewrite.destination === '/'),
         `missing Vercel rewrite for /${route}`,
       );
     }

@@ -11,9 +11,9 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 - Section navigation now uses clean paths (`/features`, `/embed`, `/projects`,
   `/contact`, plus the `/showcase` alias) instead of hash URLs. Legacy
   `#features`-style bookmarks are upgraded to the clean URL on load.
-- Added SPA rewrites for those paths on Cloudflare Pages (`public/_redirects`),
-  Netlify (`netlify.toml`) and Vercel (`vercel.json`) so direct links and page
-  refreshes keep working on every supported host.
+- Direct links and page refreshes keep working on every host: Cloudflare Pages
+  uses its built-in SPA fallback, Netlify gets rewrites in `netlify.toml`, and
+  Vercel gets rewrites in `vercel.json`.
 
 ## [1.3.3] - 2026-12-24
 
